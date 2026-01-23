@@ -1,0 +1,67 @@
+# ===============================
+# SaaS Factory - Monorepo
+# ===============================
+
+# -------- Credenciales y secretos --------
+credenciales.txt
+*.env
+.env.*
+!.env.example
+appsettings.*.json
+!appsettings.json
+!appsettings.Development.json.example
+secrets.json
+*.pfx
+*.key
+*.pem
+
+# -------- .NET / Backend --------
+bin/
+obj/
+.vs/
+*.user
+*.userosscache
+*.suo
+*.cache
+*.log
+.dotnet/
+project.lock.json
+*.nupkg
+
+# -------- Node / Frontend --------
+node_modules/
+dist/
+tmp/
+out-tsc/
+.angular/cache/
+npm-debug.log
+yarn-error.log
+.pnpm-store/
+
+# -------- IDEs --------
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.sublime-workspace
+*.swp
+*~
+
+# -------- OS --------
+.DS_Store
+Thumbs.db
+Desktop.ini
+nul
+
+# -------- Testing / Coverage --------
+coverage/
+*.lcov
+TestResults/
+
+# -------- Misc --------
+*.log
+*.tmp
+*.temp
+.claude/
