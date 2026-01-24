@@ -16,6 +16,7 @@ public interface IApplicationDbContext
     DbSet<TenantAuditLog> TenantAuditLogs { get; }
     DbSet<SystemSetting> SystemSettings { get; }
     DbSet<SmtpSetting> SmtpSettings { get; }
+    DbSet<Invoice> Invoices { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

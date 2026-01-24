@@ -57,7 +57,7 @@ export class UserService {
   }
 
   updateUserStatus(id: string, status: string): Observable<ApiResponse> {
-    return this.http.patch<ApiResponse>(`${this.baseUrl}/${id}/status`, status);
+    return this.http.patch<ApiResponse>(`${this.baseUrl}/${id}/status`, { status });
   }
 
   // Invitations

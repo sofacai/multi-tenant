@@ -8,6 +8,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { TenantService } from '../../../core/services';
 import { Tenant, PlanSummary } from '../../../core/models';
 
@@ -28,7 +29,8 @@ interface DialogData {
     MatSelectModule,
     MatButtonModule,
     MatProgressSpinnerModule,
-    MatSnackBarModule
+    MatSnackBarModule,
+    MatCheckboxModule
   ],
   template: `
     <h2 mat-dialog-title>{{ isEdit ? 'Editar' : 'Nuevo' }} Tenant</h2>
@@ -55,6 +57,13 @@ interface DialogData {
               }
             </mat-select>
           </mat-form-field>
+
+          <div class="trial-option">
+            <mat-checkbox formControlName="isTrialMonth" color="primary">
+              Mes de prueba gratuito
+            </mat-checkbox>
+            <small>El primer mes será facturado con $0</small>
+          </div>
 
           <h3>Administrador</h3>
 
@@ -123,6 +132,21 @@ interface DialogData {
       margin: 16px 0 8px;
       color: #666;
     }
+
+    .trial-option {
+      margin-bottom: 16px;
+      padding: 12px;
+      background: #e3f2fd;
+      border-radius: 8px;
+    }
+
+    .trial-option small {
+      display: block;
+      margin-top: 4px;
+      margin-left: 32px;
+      color: #1565c0;
+      font-size: 12px;
+    }
   `]
 })
 export class TenantFormDialogComponent {
@@ -146,6 +170,7 @@ export class TenantFormDialogComponent {
         name: ['', Validators.required],
         slug: ['', [Validators.required, Validators.pattern(/^[a-z0-9-]+$/)]],
         planId: ['', Validators.required],
+        isTrialMonth: [false],
         adminEmail: ['', [Validators.required, Validators.email]],
         adminFirstName: ['', Validators.required],
         adminLastName: ['', Validators.required]

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using SaasFactory.Application.Features.Auth.Commands.ForgotPassword;
+using SaasFactory.Application.Features.Auth.Commands.GoogleLogin;
 using SaasFactory.Application.Features.Auth.Commands.Login;
 using SaasFactory.Application.Features.Auth.Commands.RefreshToken;
 using SaasFactory.Application.Features.Auth.Commands.Register;
@@ -101,6 +102,26 @@ public class AuthController : BaseApiController
         if (!result.Success)
         {
             return BadRequest(result);
+        }
+
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Login or register with Google OAuth
+    /// </summary>
+    [HttpPost("google")]
+    [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GoogleLogin(string slug, [FromBody] GoogleLoginRequest request)
+    {
+        var command = new GoogleLoginCommand(slug, request.IdToken, request.InvitationToken);
+        var result = await Mediator.Send(command);
+
+        if (!result.Success)
+        {
+            return Unauthorized(result);
         }
 
         return Ok(result);

@@ -23,6 +23,9 @@ public class GetAdminDashboardQueryHandler : IRequestHandler<GetAdminDashboardQu
     public async Task<Result<AdminDashboardDto>> Handle(GetAdminDashboardQuery request, CancellationToken cancellationToken)
     {
         var now = _dateTimeService.UtcNow;
+        var thisMonthStart = new DateTime(now.Year, now.Month, 1);
+        var lastMonthStart = thisMonthStart.AddMonths(-1);
+        var lastMonthEnd = thisMonthStart.AddDays(-1);
 
         // Get stats
         var totalTenants = await _context.Tenants.CountAsync(cancellationToken);
@@ -30,6 +33,34 @@ public class GetAdminDashboardQueryHandler : IRequestHandler<GetAdminDashboardQu
         var inactiveTenants = await _context.Tenants.CountAsync(t => t.Status == TenantStatus.Inactive, cancellationToken);
         var suspendedTenants = await _context.Tenants.CountAsync(t => t.Status == TenantStatus.Suspended, cancellationToken);
         var totalUsers = await _context.Users.CountAsync(cancellationToken);
+
+        // New tenants this month vs last month
+        var newTenantsThisMonth = await _context.Tenants
+            .CountAsync(t => t.CreatedAt >= thisMonthStart, cancellationToken);
+        var newTenantsLastMonth = await _context.Tenants
+            .CountAsync(t => t.CreatedAt >= lastMonthStart && t.CreatedAt < thisMonthStart, cancellationToken);
+
+        // Invoice stats
+        var pendingInvoices = await _context.Invoices
+            .Where(i => i.Status == InvoiceStatus.Pending)
+            .CountAsync(cancellationToken);
+        var pendingAmount = await _context.Invoices
+            .Where(i => i.Status == InvoiceStatus.Pending)
+            .SumAsync(i => i.Amount, cancellationToken);
+
+        var overdueInvoices = await _context.Invoices
+            .Where(i => i.Status == InvoiceStatus.Overdue)
+            .CountAsync(cancellationToken);
+        var overdueAmount = await _context.Invoices
+            .Where(i => i.Status == InvoiceStatus.Overdue)
+            .SumAsync(i => i.Amount, cancellationToken);
+
+        var paidThisMonth = await _context.Invoices
+            .Where(i => i.Status == InvoiceStatus.Paid && i.PaidAt >= thisMonthStart)
+            .CountAsync(cancellationToken);
+        var paidAmountThisMonth = await _context.Invoices
+            .Where(i => i.Status == InvoiceStatus.Paid && i.PaidAt >= thisMonthStart)
+            .SumAsync(i => i.Amount, cancellationToken);
 
         // Calculate monthly revenue from active subscriptions
         var monthlyRevenue = await _context.Subscriptions
@@ -46,7 +77,15 @@ public class GetAdminDashboardQueryHandler : IRequestHandler<GetAdminDashboardQu
             InactiveTenants: inactiveTenants,
             SuspendedTenants: suspendedTenants,
             TotalUsers: totalUsers,
-            MonthlyRevenue: monthlyRevenue
+            MonthlyRevenue: monthlyRevenue,
+            NewTenantsThisMonth: newTenantsThisMonth,
+            NewTenantsLastMonth: newTenantsLastMonth,
+            PendingInvoices: pendingInvoices,
+            PendingAmount: pendingAmount,
+            OverdueInvoices: overdueInvoices,
+            OverdueAmount: overdueAmount,
+            PaidThisMonth: paidThisMonth,
+            PaidAmountThisMonth: paidAmountThisMonth
         );
 
         // Get recent tenants
@@ -64,16 +103,19 @@ public class GetAdminDashboardQueryHandler : IRequestHandler<GetAdminDashboardQu
             ))
             .ToListAsync(cancellationToken);
 
-        // Subscriptions by plan
-        var subscriptionsByPlan = await _context.Plans
+        // Subscriptions by plan - first get all, then filter in memory
+        var allPlanStats = await _context.Plans
             .Select(p => new SubscriptionsByPlanDto(
                 p.Name,
                 p.Subscriptions.Count(s => s.Status == SubscriptionStatus.Active),
                 p.Subscriptions.Count(s => s.Status == SubscriptionStatus.Active) * p.Price
             ))
+            .ToListAsync(cancellationToken);
+
+        var subscriptionsByPlan = allPlanStats
             .Where(x => x.Count > 0)
             .OrderByDescending(x => x.Count)
-            .ToListAsync(cancellationToken);
+            .ToList();
 
         // Monthly revenue (last 6 months) - simplified
         var monthlyRevenueList = new List<MonthlyRevenueDto>();

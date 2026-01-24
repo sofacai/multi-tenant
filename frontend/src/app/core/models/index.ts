@@ -6,3 +6,4 @@ export * from './user.model';
 export * from './dashboard.model';
 export * from './notification.model';
 export * from './profile.model';
+export * from './invoice.model';

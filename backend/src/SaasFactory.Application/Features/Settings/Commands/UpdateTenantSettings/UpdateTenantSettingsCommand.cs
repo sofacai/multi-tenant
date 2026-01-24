@@ -9,6 +9,7 @@ public record UpdateTenantSettingsCommand(
     string? PrimaryColor,
     string? SecondaryColor,
     string? Address,
+    string? Phone,
     string? Email,
     string Timezone
 ) : IRequest<Result>;

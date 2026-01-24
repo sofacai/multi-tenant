@@ -59,4 +59,10 @@ public static class TenantAuditEventTypes
     public const string PlanChange = "PlanChange";
     public const string DataUpdate = "DataUpdate";
     public const string SubscriptionChange = "SubscriptionChange";
+    public const string InvoiceCreated = "InvoiceCreated";
+    public const string InvoicePaid = "InvoicePaid";
+    public const string InvoiceOverdue = "InvoiceOverdue";
+    public const string InvoiceReminderSent = "InvoiceReminderSent";
+    public const string InvoicePaymentConfirmationSent = "InvoicePaymentConfirmationSent";
+    public const string AutoSuspended = "AutoSuspended";
 }

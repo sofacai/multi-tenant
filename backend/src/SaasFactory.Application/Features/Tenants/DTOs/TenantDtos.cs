@@ -27,6 +27,7 @@ public record TenantDetailDto(
     PlanSummaryDto Plan,
     SubscriptionSummaryDto? Subscription,
     TenantAdminDto? Admin,
+    PendingAdminDto? PendingAdmin,
     int UsersCount,
     DateTime CreatedAt,
     DateTime UpdatedAt
@@ -37,6 +38,16 @@ public record TenantAdminDto(
     string Email,
     string FirstName,
     string LastName,
+    DateTime CreatedAt
+);
+
+public record PendingAdminDto(
+    Guid InvitationId,
+    string Email,
+    string? FirstName,
+    string? LastName,
+    DateTime ExpiresAt,
+    bool IsExpired,
     DateTime CreatedAt
 );
 
@@ -54,7 +65,8 @@ public record CreateTenantRequest(
     string AdminEmail,
     string AdminFirstName,
     string AdminLastName,
-    Guid PlanId
+    Guid PlanId,
+    bool IsTrialMonth = false
 );
 
 public record UpdateTenantRequest(

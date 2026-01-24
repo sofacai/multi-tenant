@@ -84,7 +84,7 @@ public class EmailService : IEmailService
         }
     }
 
-    private async Task SendEmailAsync(string toEmail, string subject, string htmlBody, CancellationToken cancellationToken)
+    public async Task SendEmailAsync(string toEmail, string subject, string htmlBody, CancellationToken cancellationToken = default)
     {
         var smtpSettings = _configuration.GetSection("SmtpSettings");
 

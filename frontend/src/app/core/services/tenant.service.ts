@@ -17,12 +17,24 @@ import {
   ResetAdminPasswordRequest
 } from '../models';
 
+export interface TenantExistsResponse {
+  exists: boolean;
+  name?: string;
+  slug?: string;
+  message?: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class TenantService {
   private http = inject(HttpClient);
   private baseUrl = `${environment.apiUrl}/admin/tenants`;
+
+  // Public endpoint - no auth required
+  checkTenantExists(slug: string): Observable<TenantExistsResponse> {
+    return this.http.get<TenantExistsResponse>(`${environment.apiUrl}/public/tenants/${slug}/exists`);
+  }
 
   getTenants(
     page = 1,
@@ -81,5 +93,9 @@ export class TenantService {
 
   resetAdminPassword(id: string, request: ResetAdminPasswordRequest): Observable<ApiResponse> {
     return this.http.patch<ApiResponse>(`${this.baseUrl}/${id}/admin/password`, request);
+  }
+
+  resendAdminInvitation(tenantId: string, invitationId: string): Observable<ApiResponse> {
+    return this.http.post<ApiResponse>(`${this.baseUrl}/${tenantId}/admin/resend-invitation`, { invitationId });
   }
 }

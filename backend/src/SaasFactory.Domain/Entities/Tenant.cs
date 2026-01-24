@@ -23,4 +23,5 @@ public class Tenant : BaseEntity, ISoftDelete
     public Subscription? Subscription { get; set; }
     public ICollection<User> Users { get; set; } = new List<User>();
     public ICollection<Invitation> Invitations { get; set; } = new List<Invitation>();
+    public ICollection<Invoice> Invoices { get; set; } = new List<Invoice>();
 }

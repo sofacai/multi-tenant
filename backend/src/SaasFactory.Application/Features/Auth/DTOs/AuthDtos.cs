@@ -40,3 +40,8 @@ public record ResetPasswordRequest(
     string Password,
     string ConfirmPassword
 );
+
+public record GoogleLoginRequest(
+    string IdToken,
+    string? InvitationToken = null
+);

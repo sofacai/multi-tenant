@@ -9,7 +9,8 @@ public record CreateTenantCommand(
     string AdminEmail,
     string AdminFirstName,
     string AdminLastName,
-    Guid PlanId
+    Guid PlanId,
+    bool IsTrialMonth = false
 ) : IRequest<Result<CreateTenantResponse>>;
 
 public record CreateTenantResponse(

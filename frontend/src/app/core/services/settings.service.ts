@@ -6,10 +6,8 @@ import { ApiResponse, TenantDetail } from '../models';
 
 export interface UpdateSettingsRequest {
   name: string;
-  logoUrl?: string;
-  primaryColor?: string;
-  secondaryColor?: string;
   address?: string;
+  phone?: string;
   email?: string;
   timezone: string;
 }

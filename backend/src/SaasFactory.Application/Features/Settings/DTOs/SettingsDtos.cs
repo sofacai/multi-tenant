@@ -8,6 +8,7 @@ public record TenantSettingsDto(
     string? PrimaryColor,
     string? SecondaryColor,
     string? Address,
+    string? Phone,
     string? Email,
     string Timezone,
     string Status,
@@ -36,6 +37,7 @@ public record UpdateTenantSettingsRequest(
     string? PrimaryColor,
     string? SecondaryColor,
     string? Address,
+    string? Phone,
     string? Email,
     string Timezone
 );

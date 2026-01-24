@@ -71,6 +71,7 @@ public class GetTenantSettingsQueryHandler : IRequestHandler<GetTenantSettingsQu
             tenant.PrimaryColor,
             tenant.SecondaryColor,
             tenant.Address,
+            tenant.Phone,
             tenant.Email,
             tenant.Timezone,
             tenant.Status.ToString(),

@@ -119,9 +119,9 @@ public class UsersController : BaseApiController
     /// </summary>
     [HttpPatch("{id:guid}/status")]
     [Authorize(Roles = "Admin,SuperAdmin")]
-    public async Task<IActionResult> UpdateUserStatus(Guid id, [FromBody] UserStatus status)
+    public async Task<IActionResult> UpdateUserStatus(Guid id, [FromBody] UpdateUserStatusRequest request)
     {
-        var command = new UpdateUserStatusCommand(id, status);
+        var command = new UpdateUserStatusCommand(id, request.Status);
         var result = await Mediator.Send(command);
 
         if (!result.Success)
@@ -132,3 +132,5 @@ public class UsersController : BaseApiController
         return Ok(result);
     }
 }
+
+public record UpdateUserStatusRequest(UserStatus Status);

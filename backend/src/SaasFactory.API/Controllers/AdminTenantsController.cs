@@ -65,7 +65,8 @@ public class AdminTenantsController : BaseApiController
             request.AdminEmail,
             request.AdminFirstName,
             request.AdminLastName,
-            request.PlanId
+            request.PlanId,
+            request.IsTrialMonth
         );
         var result = await Mediator.Send(command);
 
@@ -191,8 +192,26 @@ public class AdminTenantsController : BaseApiController
 
         return Ok(result);
     }
+
+    /// <summary>
+    /// Resend admin invitation
+    /// </summary>
+    [HttpPost("{id:guid}/admin/resend-invitation")]
+    public async Task<IActionResult> ResendAdminInvitation(Guid id, [FromBody] ResendAdminInvitationRequest request)
+    {
+        var command = new Application.Features.Tenants.Commands.ResendAdminInvitation.ResendAdminInvitationCommand(id, request.InvitationId);
+        var result = await Mediator.Send(command);
+
+        if (!result.Success)
+        {
+            return BadRequest(result);
+        }
+
+        return Ok(result);
+    }
 }
 
 public record ChangeTenantPlanRequest(Guid NewPlanId, string? Reason);
 public record ChangeTenantAdminRequest(string Email, string FirstName, string LastName);
 public record ResetAdminPasswordRequest(string NewPassword);
+public record ResendAdminInvitationRequest(Guid InvitationId);

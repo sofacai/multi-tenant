@@ -23,9 +23,11 @@ export interface TenantDetail {
   address?: string;
   phone?: string;
   email?: string;
+  timezone?: string;
   plan: PlanInfo;
   subscription?: SubscriptionInfo;
   admin?: TenantAdmin;
+  pendingAdmin?: PendingAdmin;
   usersCount: number;
   createdAt: string;
   updatedAt: string;
@@ -36,6 +38,16 @@ export interface TenantAdmin {
   email: string;
   firstName: string;
   lastName: string;
+  createdAt: string;
+}
+
+export interface PendingAdmin {
+  invitationId: string;
+  email: string;
+  firstName?: string;
+  lastName?: string;
+  expiresAt: string;
+  isExpired: boolean;
   createdAt: string;
 }
 
@@ -68,6 +80,7 @@ export interface CreateTenantRequest {
   adminFirstName: string;
   adminLastName: string;
   planId: string;
+  isTrialMonth?: boolean;
 }
 
 export interface UpdateTenantRequest {

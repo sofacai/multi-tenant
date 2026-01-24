@@ -134,11 +134,53 @@ export class AuthService {
     return this.http.post<ApiResponse>(`${environment.apiUrl}/${slug}/auth/reset-password`, request);
   }
 
+  googleLogin(slug: string, idToken: string, invitationToken?: string): Observable<ApiResponse<LoginResponse>> {
+    const body = { idToken, invitationToken };
+    return this.http.post<ApiResponse<LoginResponse>>(`${environment.apiUrl}/${slug}/auth/google`, body)
+      .pipe(
+        tap(response => {
+          if (response.success && response.data) {
+            this.handleLoginSuccess(response.data, slug);
+          }
+        })
+      );
+  }
+
   logout(): void {
+    const wasSuperAdmin = this.isSuperAdmin;
+    const slug = this.currentSlug;
+
     this.storage.clearAuth();
     this.storage.remove('tenant_slug');
     this.currentUserSubject.next(null);
     this.currentSlug = null;
-    this.router.navigate(['/login']);
+
+    // Redirect based on user type
+    if (wasSuperAdmin) {
+      this.router.navigate(['/spradmin/login']);
+    } else if (slug) {
+      this.router.navigate(['/', slug, 'login']);
+    } else {
+      this.router.navigate(['/spradmin/login']);
+    }
+  }
+
+  // Get login URL for current context
+  getLoginUrl(): string {
+    if (this.currentSlug) {
+      return `/${this.currentSlug}/login`;
+    }
+    return '/spradmin/login';
+  }
+
+  // Get dashboard URL for current user
+  getDashboardUrl(): string {
+    if (this.isSuperAdmin) {
+      return '/spradmin/dashboard';
+    }
+    if (this.currentSlug) {
+      return `/${this.currentSlug}/dashboard`;
+    }
+    return '/spradmin/dashboard';
   }
 }

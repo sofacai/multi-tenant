@@ -42,6 +42,7 @@ public class UpdateTenantSettingsCommandHandler : IRequestHandler<UpdateTenantSe
         tenant.PrimaryColor = request.PrimaryColor;
         tenant.SecondaryColor = request.SecondaryColor;
         tenant.Address = request.Address;
+        tenant.Phone = request.Phone;
         tenant.Email = request.Email;
         tenant.Timezone = request.Timezone;
         tenant.UpdatedAt = _dateTimeService.UtcNow;

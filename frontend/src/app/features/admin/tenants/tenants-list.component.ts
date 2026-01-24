@@ -335,6 +335,6 @@ export class TenantsListComponent implements OnInit {
   }
 
   viewDetail(tenant: Tenant): void {
-    this.router.navigate(['/admin/tenants', tenant.id]);
+    this.router.navigate(['/spradmin/tenants', tenant.id]);
   }
 }

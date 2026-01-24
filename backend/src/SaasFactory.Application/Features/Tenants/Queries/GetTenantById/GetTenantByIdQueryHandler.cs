@@ -36,6 +36,30 @@ public class GetTenantByIdQueryHandler : IRequestHandler<GetTenantByIdQuery, Res
             .OrderBy(u => u.CreatedAt)
             .FirstOrDefault();
 
+        // Get pending admin invitation if no admin exists
+        PendingAdminDto? pendingAdmin = null;
+        if (admin == null)
+        {
+            var pendingInvitation = await _context.Invitations
+                .AsNoTracking()
+                .Where(i => i.TenantId == tenant.Id && i.Role == UserRole.Admin && i.AcceptedAt == null)
+                .OrderBy(i => i.CreatedAt)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (pendingInvitation != null)
+            {
+                pendingAdmin = new PendingAdminDto(
+                    pendingInvitation.Id,
+                    pendingInvitation.Email,
+                    pendingInvitation.FirstName,
+                    pendingInvitation.LastName,
+                    pendingInvitation.ExpiresAt,
+                    pendingInvitation.ExpiresAt <= DateTime.UtcNow,
+                    pendingInvitation.CreatedAt
+                );
+            }
+        }
+
         var dto = new TenantDetailDto(
             Id: tenant.Id,
             Name: tenant.Name,
@@ -62,6 +86,7 @@ public class GetTenantByIdQueryHandler : IRequestHandler<GetTenantByIdQuery, Res
                     admin.LastName,
                     admin.CreatedAt)
                 : null,
+            PendingAdmin: pendingAdmin,
             UsersCount: tenant.Users.Count,
             CreatedAt: tenant.CreatedAt,
             UpdatedAt: tenant.UpdatedAt

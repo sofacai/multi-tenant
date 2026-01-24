@@ -12,6 +12,16 @@ export interface DashboardStats {
   suspendedTenants: number;
   totalUsers: number;
   monthlyRevenue: number;
+  // Signup stats
+  newTenantsThisMonth: number;
+  newTenantsLastMonth: number;
+  // Billing stats
+  pendingInvoices: number;
+  pendingAmount: number;
+  overdueInvoices: number;
+  overdueAmount: number;
+  paidThisMonth: number;
+  paidAmountThisMonth: number;
 }
 
 export interface TenantActivity {

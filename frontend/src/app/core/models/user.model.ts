@@ -9,6 +9,10 @@ export interface User {
   status: string;
   lastLoginAt?: string;
   createdAt: string;
+  // Invitation-related fields (for pending users)
+  invitationId?: string;
+  invitationExpiresAt?: string;
+  isInvitationExpired?: boolean;
 }
 
 export interface UserDetail {

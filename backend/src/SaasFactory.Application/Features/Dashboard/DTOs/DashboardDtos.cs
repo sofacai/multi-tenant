@@ -13,7 +13,17 @@ public record DashboardStatsDto(
     int InactiveTenants,
     int SuspendedTenants,
     int TotalUsers,
-    decimal MonthlyRevenue
+    decimal MonthlyRevenue,
+    // New signup stats
+    int NewTenantsThisMonth,
+    int NewTenantsLastMonth,
+    // Billing stats
+    int PendingInvoices,
+    decimal PendingAmount,
+    int OverdueInvoices,
+    decimal OverdueAmount,
+    int PaidThisMonth,
+    decimal PaidAmountThisMonth
 );
 
 public record TenantActivityDto(

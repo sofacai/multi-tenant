@@ -167,6 +167,99 @@ namespace SaasFactory.Infrastructure.Persistence.Migrations
                     b.ToTable("invitations", (string)null);
                 });
 
+            modelBuilder.Entity("SaasFactory.Domain.Entities.Invoice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime>("DueDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("due_date");
+
+                    b.Property<string>("InvoiceNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("invoice_number");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("notes");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("paid_at");
+
+                    b.Property<DateTime?>("PaymentConfirmationSentAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("payment_confirmation_sent_at");
+
+                    b.Property<string>("PaymentMethod")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("payment_method");
+
+                    b.Property<string>("PaymentReference")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("payment_reference");
+
+                    b.Property<DateTime>("PeriodEnd")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("period_end");
+
+                    b.Property<DateTime>("PeriodStart")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("period_start");
+
+                    b.Property<DateTime?>("ReminderSentAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("reminder_sent_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DueDate")
+                        .HasDatabaseName("IX_invoices_due_date");
+
+                    b.HasIndex("InvoiceNumber")
+                        .IsUnique()
+                        .HasDatabaseName("IX_invoices_invoice_number");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("IX_invoices_status");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("IX_invoices_tenant_id");
+
+                    b.ToTable("invoices", (string)null);
+                });
+
             modelBuilder.Entity("SaasFactory.Domain.Entities.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -766,6 +859,17 @@ namespace SaasFactory.Infrastructure.Persistence.Migrations
                     b.Navigation("Tenant");
                 });
 
+            modelBuilder.Entity("SaasFactory.Domain.Entities.Invoice", b =>
+                {
+                    b.HasOne("SaasFactory.Domain.Entities.Tenant", "Tenant")
+                        .WithMany("Invoices")
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tenant");
+                });
+
             modelBuilder.Entity("SaasFactory.Domain.Entities.Notification", b =>
                 {
                     b.HasOne("SaasFactory.Domain.Entities.User", "User")
@@ -856,6 +960,8 @@ namespace SaasFactory.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SaasFactory.Domain.Entities.Tenant", b =>
                 {
                     b.Navigation("Invitations");
+
+                    b.Navigation("Invoices");
 
                     b.Navigation("Subscription");
 

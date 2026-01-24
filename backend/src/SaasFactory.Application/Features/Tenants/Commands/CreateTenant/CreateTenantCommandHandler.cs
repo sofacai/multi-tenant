@@ -120,9 +120,64 @@ public class CreateTenantCommandHandler : IRequestHandler<CreateTenantCommand, R
 
         _context.TenantAuditLogs.Add(auditLog);
 
+        // 7. Create first invoice
+        var year = _dateTimeService.UtcNow.Year;
+        var lastInvoice = await _context.Invoices
+            .AsNoTracking()
+            .Where(i => i.InvoiceNumber.StartsWith($"INV-{year}-"))
+            .OrderByDescending(i => i.InvoiceNumber)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        int nextNumber = 1;
+        if (lastInvoice != null)
+        {
+            var parts = lastInvoice.InvoiceNumber.Split('-');
+            if (parts.Length == 3 && int.TryParse(parts[2], out var lastNumber))
+            {
+                nextNumber = lastNumber + 1;
+            }
+        }
+
+        var invoiceNumber = $"INV-{year}-{nextNumber:D4}";
+        var invoiceAmount = request.IsTrialMonth ? 0 : plan.Price;
+
+        var invoice = new Invoice
+        {
+            Id = Guid.NewGuid(),
+            TenantId = tenant.Id,
+            InvoiceNumber = invoiceNumber,
+            PeriodStart = subscription.CurrentPeriodStart,
+            PeriodEnd = subscription.CurrentPeriodEnd,
+            Amount = invoiceAmount,
+            Status = request.IsTrialMonth ? InvoiceStatus.Paid : InvoiceStatus.Pending,
+            DueDate = _dateTimeService.UtcNow.AddDays(10),
+            PaidAt = request.IsTrialMonth ? _dateTimeService.UtcNow : null,
+            PaymentMethod = request.IsTrialMonth ? "Prueba gratuita" : null,
+            Notes = request.IsTrialMonth ? "Mes de prueba gratuito" : null,
+            CreatedAt = _dateTimeService.UtcNow
+        };
+
+        _context.Invoices.Add(invoice);
+
+        // Invoice audit log
+        var invoiceAuditLog = new TenantAuditLog
+        {
+            Id = Guid.NewGuid(),
+            TenantId = tenant.Id,
+            EventType = TenantAuditEventTypes.InvoiceCreated,
+            Description = request.IsTrialMonth
+                ? $"Factura {invoiceNumber} creada - Mes de prueba gratuito"
+                : $"Factura {invoiceNumber} creada por ${plan.Price:N2}",
+            NewValue = invoiceNumber,
+            PerformedById = _currentUserService.UserId,
+            PerformedByEmail = performedByEmail ?? "Sistema",
+            CreatedAt = _dateTimeService.UtcNow
+        };
+        _context.TenantAuditLogs.Add(invoiceAuditLog);
+
         await _context.SaveChangesAsync(cancellationToken);
 
-        // 7. Send invitation email
+        // 8. Send invitation email
         var invitationSent = false;
         try
         {

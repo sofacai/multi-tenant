@@ -152,6 +152,28 @@ import { TenantDetail, TenantAuditLog, TenantStatus, PlanSummary } from '../../.
                       </button>
                     </div>
                   </div>
+                } @else if (tenant.pendingAdmin) {
+                  <div class="pending-admin-info">
+                    <div class="admin-avatar pending">
+                      <mat-icon>hourglass_empty</mat-icon>
+                    </div>
+                    <div class="admin-details">
+                      <strong>{{ tenant.pendingAdmin.firstName || '' }} {{ tenant.pendingAdmin.lastName || '' }}</strong>
+                      <span>{{ tenant.pendingAdmin.email }}</span>
+                      <small class="pending-status" [class.expired]="tenant.pendingAdmin.isExpired">
+                        @if (tenant.pendingAdmin.isExpired) {
+                          Invitacion expirada
+                        } @else {
+                          Pendiente de registro - Expira: {{ tenant.pendingAdmin.expiresAt | date:'shortDate' }}
+                        }
+                      </small>
+                    </div>
+                  </div>
+                  <div class="admin-actions">
+                    <button mat-raised-button color="primary" (click)="resendAdminInvitation()">
+                      <mat-icon>send</mat-icon> Reenviar Invitacion
+                    </button>
+                  </div>
                 } @else {
                   <div class="no-admin">
                     <mat-icon>person_off</mat-icon>
@@ -412,10 +434,32 @@ import { TenantDetail, TenantAuditLog, TenantStatus, PlanSummary } from '../../.
       color: white;
     }
 
+    .admin-avatar.pending {
+      background: #ff9800;
+    }
+
     .admin-avatar mat-icon {
       font-size: 32px;
       width: 32px;
       height: 32px;
+    }
+
+    .pending-admin-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      background: #fff3e0;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+
+    .pending-status {
+      color: #ff9800;
+    }
+
+    .pending-status.expired {
+      color: #f44336;
     }
 
     .admin-details {
@@ -770,8 +814,26 @@ export class TenantDetailComponent implements OnInit {
     });
   }
 
+  resendAdminInvitation(): void {
+    if (!this.tenant?.pendingAdmin?.invitationId) return;
+
+    this.tenantService.resendAdminInvitation(this.tenantId, this.tenant.pendingAdmin.invitationId).subscribe({
+      next: (response) => {
+        if (response.success) {
+          this.snackBar.open('Invitacion reenviada', 'Cerrar', { duration: 3000 });
+          this.loadTenant();
+        } else {
+          this.snackBar.open(response.message || 'Error', 'Cerrar', { duration: 5000 });
+        }
+      },
+      error: (err) => {
+        this.snackBar.open(err.error?.message || 'Error al reenviar invitacion', 'Cerrar', { duration: 5000 });
+      }
+    });
+  }
+
   goBack(): void {
-    this.router.navigate(['/admin/tenants']);
+    this.router.navigate(['/spradmin/tenants']);
   }
 
   getStatusLabel(status: TenantStatus | undefined): string {

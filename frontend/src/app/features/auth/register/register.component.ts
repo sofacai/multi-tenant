@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, AfterViewInit, inject, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
@@ -9,7 +9,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatDividerModule } from '@angular/material/divider';
 import { AuthService } from '../../../core/services';
+import { environment } from '../../../../environments/environment';
+
+declare const google: any;
 
 @Component({
   selector: 'app-register',
@@ -24,7 +28,8 @@ import { AuthService } from '../../../core/services';
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule,
-    MatSnackBarModule
+    MatSnackBarModule,
+    MatDividerModule
   ],
   template: `
     <div class="register-container">
@@ -38,12 +43,21 @@ import { AuthService } from '../../../core/services';
           @if (invalidToken) {
             <div class="error-state">
               <mat-icon>error_outline</mat-icon>
-              <h3>Invitaci&oacute;n inv&aacute;lida</h3>
-              <p>El enlace de invitaci&oacute;n no es v&aacute;lido o ha expirado.</p>
-              <p>Por favor, contacta al administrador para solicitar una nueva invitaci&oacute;n.</p>
+              <h3>Invitacion invalida</h3>
+              <p>El enlace de invitacion no es valido o ha expirado.</p>
+              <p>Por favor, contacta al administrador para solicitar una nueva invitacion.</p>
               <a mat-raised-button color="primary" routerLink="/login">Ir al Login</a>
             </div>
           } @else {
+            <!-- Google Sign In Button -->
+            <div id="google-btn" class="google-btn-container"></div>
+
+            <div class="divider-container">
+              <mat-divider></mat-divider>
+              <span class="divider-text">o registrate con email</span>
+              <mat-divider></mat-divider>
+            </div>
+
             <form [formGroup]="form" (ngSubmit)="onSubmit()">
               <div class="name-row">
                 <mat-form-field appearance="outline">
@@ -56,7 +70,7 @@ import { AuthService } from '../../../core/services';
 
                 <mat-form-field appearance="outline">
                   <mat-label>Apellido</mat-label>
-                  <input matInput formControlName="lastName" placeholder="P&eacute;rez">
+                  <input matInput formControlName="lastName" placeholder="Perez">
                   @if (form.get('lastName')?.hasError('required') && form.get('lastName')?.touched) {
                     <mat-error>El apellido es requerido</mat-error>
                   }
@@ -64,28 +78,28 @@ import { AuthService } from '../../../core/services';
               </div>
 
               <mat-form-field appearance="outline" class="full-width">
-                <mat-label>Contrase&ntilde;a</mat-label>
+                <mat-label>Contrasena</mat-label>
                 <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password">
                 <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword">
                   <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
                 </button>
-                <mat-hint>M&iacute;nimo 8 caracteres</mat-hint>
+                <mat-hint>Minimo 8 caracteres, una mayuscula, una minuscula y un numero</mat-hint>
                 @if (form.get('password')?.hasError('required') && form.get('password')?.touched) {
-                  <mat-error>La contrase&ntilde;a es requerida</mat-error>
+                  <mat-error>La contrasena es requerida</mat-error>
                 }
                 @if (form.get('password')?.hasError('minlength') && form.get('password')?.touched) {
-                  <mat-error>M&iacute;nimo 8 caracteres</mat-error>
+                  <mat-error>Minimo 8 caracteres</mat-error>
                 }
               </mat-form-field>
 
               <mat-form-field appearance="outline" class="full-width">
-                <mat-label>Confirmar Contrase&ntilde;a</mat-label>
+                <mat-label>Confirmar Contrasena</mat-label>
                 <input matInput [type]="hideConfirmPassword ? 'password' : 'text'" formControlName="confirmPassword">
                 <button mat-icon-button matSuffix type="button" (click)="hideConfirmPassword = !hideConfirmPassword">
                   <mat-icon>{{ hideConfirmPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
                 </button>
                 @if (form.get('confirmPassword')?.hasError('required') && form.get('confirmPassword')?.touched) {
-                  <mat-error>Confirma tu contrase&ntilde;a</mat-error>
+                  <mat-error>Confirma tu contrasena</mat-error>
                 }
               </mat-form-field>
 
@@ -99,7 +113,7 @@ import { AuthService } from '../../../core/services';
             </form>
 
             <div class="links">
-              <a routerLink="/login">&iquest;Ya tienes cuenta? Inicia sesi&oacute;n</a>
+              <a routerLink="/login">Ya tienes cuenta? Inicia sesion</a>
             </div>
           }
         </mat-card-content>
@@ -124,6 +138,28 @@ import { AuthService } from '../../../core/services';
     mat-card-header {
       justify-content: center;
       margin-bottom: 20px;
+    }
+
+    .google-btn-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .divider-container {
+      display: flex;
+      align-items: center;
+      margin: 20px 0;
+    }
+
+    .divider-container mat-divider {
+      flex: 1;
+    }
+
+    .divider-text {
+      padding: 0 16px;
+      color: #666;
+      font-size: 14px;
     }
 
     .name-row {
@@ -188,12 +224,13 @@ import { AuthService } from '../../../core/services';
     }
   `]
 })
-export class RegisterComponent implements OnInit {
+export class RegisterComponent implements OnInit, AfterViewInit {
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private snackBar = inject(MatSnackBar);
+  private ngZone = inject(NgZone);
 
   form: FormGroup = this.fb.group({
     firstName: ['', Validators.required],
@@ -219,26 +256,89 @@ export class RegisterComponent implements OnInit {
     }
   }
 
+  ngAfterViewInit(): void {
+    if (this.invalidToken) return;
+    this.loadGoogleScript();
+  }
+
+  private loadGoogleScript(): void {
+    if (typeof google !== 'undefined' && google.accounts) {
+      this.initializeGoogleButton();
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = () => this.initializeGoogleButton();
+    document.head.appendChild(script);
+  }
+
+  private initializeGoogleButton(): void {
+    if (!environment.googleClientId) {
+      console.warn('Google Client ID not configured');
+      return;
+    }
+
+    google.accounts.id.initialize({
+      client_id: environment.googleClientId,
+      callback: (response: any) => this.handleGoogleResponse(response)
+    });
+
+    google.accounts.id.renderButton(
+      document.getElementById('google-btn'),
+      {
+        theme: 'outline',
+        size: 'large',
+        text: 'continue_with',
+        width: 400
+      }
+    );
+  }
+
+  private handleGoogleResponse(response: any): void {
+    this.ngZone.run(() => {
+      this.loading = true;
+      this.auth.googleLogin(this.slug, response.credential, this.token).subscribe({
+        next: (res) => {
+          this.loading = false;
+          if (res.success) {
+            this.snackBar.open('Cuenta activada con Google!', 'Cerrar', { duration: 3000 });
+            this.router.navigate(['/', this.slug, 'dashboard']);
+          } else {
+            this.snackBar.open(res.message || 'Error al activar con Google', 'Cerrar', { duration: 5000 });
+          }
+        },
+        error: (err) => {
+          this.loading = false;
+          const message = err.error?.message || 'Error al activar con Google';
+          this.snackBar.open(message, 'Cerrar', { duration: 5000 });
+        }
+      });
+    });
+  }
+
   onSubmit(): void {
     if (this.form.invalid) return;
 
     const { firstName, lastName, password, confirmPassword } = this.form.value;
 
     if (password !== confirmPassword) {
-      this.snackBar.open('Las contrase\u00f1as no coinciden', 'Cerrar', { duration: 3000 });
+      this.snackBar.open('Las contrasenas no coinciden', 'Cerrar', { duration: 3000 });
       return;
     }
 
     this.loading = true;
 
-    this.auth.register(this.slug, this.token, { firstName, lastName, password }).subscribe({
+    this.auth.register(this.slug, this.token, { firstName, lastName, password, confirmPassword }).subscribe({
       next: (response) => {
         this.loading = false;
         if (response.success) {
           this.snackBar.open('Cuenta activada exitosamente!', 'Cerrar', { duration: 3000 });
-          this.router.navigate(['/dashboard']);
+          this.router.navigate(['/', this.slug, 'dashboard']);
         } else {
-          if (response.message?.includes('expirado') || response.message?.includes('inv\u00e1lida')) {
+          if (response.message?.includes('expirado') || response.message?.includes('invalida')) {
             this.invalidToken = true;
           }
           this.snackBar.open(response.message || 'Error al activar cuenta', 'Cerrar', { duration: 5000 });
@@ -247,7 +347,7 @@ export class RegisterComponent implements OnInit {
       error: (err) => {
         this.loading = false;
         const message = err.error?.message || 'Error al activar cuenta';
-        if (message.includes('expirado') || message.includes('inv\u00e1lida') || message.includes('no v\u00e1lida')) {
+        if (message.includes('expirado') || message.includes('invalida') || message.includes('no valida')) {
           this.invalidToken = true;
         }
         this.snackBar.open(message, 'Cerrar', { duration: 5000 });

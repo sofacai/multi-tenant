@@ -10,7 +10,11 @@ public record UserDto(
     string Role,
     string Status,
     DateTime? LastLoginAt,
-    DateTime CreatedAt
+    DateTime CreatedAt,
+    // Invitation-related fields (for pending users)
+    Guid? InvitationId = null,
+    DateTime? InvitationExpiresAt = null,
+    bool IsInvitationExpired = false
 );
 
 public record UserDetailDto(

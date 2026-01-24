@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, AfterViewInit, inject, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -10,8 +10,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatDividerModule } from '@angular/material/divider';
 import { AuthService } from '../../../core/services';
 import { UserRole } from '../../../core/models';
+import { environment } from '../../../../environments/environment';
+
+declare const google: any;
 
 @Component({
   selector: 'app-login',
@@ -27,19 +31,20 @@ import { UserRole } from '../../../core/models';
     MatIconModule,
     MatProgressSpinnerModule,
     MatSnackBarModule,
-    MatCheckboxModule
+    MatCheckboxModule,
+    MatDividerModule
   ],
   template: `
     <div class="login-container">
       <mat-card class="login-card">
         <mat-card-header>
-          <mat-card-title>Iniciar Sesión</mat-card-title>
+          <mat-card-title>Iniciar Sesion</mat-card-title>
           <mat-card-subtitle>SaaS Factory</mat-card-subtitle>
         </mat-card-header>
 
         <mat-card-content>
           <form [formGroup]="form" (ngSubmit)="onSubmit()">
-            <mat-checkbox formControlName="isSuperAdmin" class="super-admin-check">
+            <mat-checkbox formControlName="isSuperAdmin" class="super-admin-check" (change)="onSuperAdminChange()">
               Soy SuperAdmin
             </mat-checkbox>
 
@@ -52,6 +57,15 @@ import { UserRole } from '../../../core/models';
                   <mat-error>El tenant es requerido</mat-error>
                 }
               </mat-form-field>
+
+              <!-- Google Sign In Button (only for tenant users) -->
+              <div id="google-btn" class="google-btn-container"></div>
+
+              <div class="divider-container">
+                <mat-divider></mat-divider>
+                <span class="divider-text">o ingresa con email</span>
+                <mat-divider></mat-divider>
+              </div>
             }
 
             <mat-form-field appearance="outline" class="full-width">
@@ -62,18 +76,18 @@ import { UserRole } from '../../../core/models';
                 <mat-error>El email es requerido</mat-error>
               }
               @if (form.get('email')?.hasError('email') && form.get('email')?.touched) {
-                <mat-error>Email inválido</mat-error>
+                <mat-error>Email invalido</mat-error>
               }
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Contraseña</mat-label>
+              <mat-label>Contrasena</mat-label>
               <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password">
               <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword">
                 <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
               </button>
               @if (form.get('password')?.hasError('required') && form.get('password')?.touched) {
-                <mat-error>La contraseña es requerida</mat-error>
+                <mat-error>La contrasena es requerida</mat-error>
               }
             </mat-form-field>
 
@@ -87,7 +101,7 @@ import { UserRole } from '../../../core/models';
           </form>
 
           <div class="links">
-            <a routerLink="/forgot-password">¿Olvidaste tu contraseña?</a>
+            <a routerLink="/forgot-password">Olvidaste tu contrasena?</a>
           </div>
 
           <div class="demo-credentials">
@@ -129,6 +143,28 @@ import { UserRole } from '../../../core/models';
       margin-bottom: 16px;
     }
 
+    .google-btn-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .divider-container {
+      display: flex;
+      align-items: center;
+      margin: 16px 0;
+    }
+
+    .divider-container mat-divider {
+      flex: 1;
+    }
+
+    .divider-text {
+      padding: 0 16px;
+      color: #666;
+      font-size: 14px;
+    }
+
     button[type="submit"] {
       height: 48px;
       font-size: 16px;
@@ -161,11 +197,12 @@ import { UserRole } from '../../../core/models';
     }
   `]
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit, AfterViewInit {
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private router = inject(Router);
   private snackBar = inject(MatSnackBar);
+  private ngZone = inject(NgZone);
 
   form: FormGroup = this.fb.group({
     isSuperAdmin: [false],
@@ -176,6 +213,95 @@ export class LoginComponent {
 
   loading = false;
   hidePassword = true;
+  private googleInitialized = false;
+
+  ngOnInit(): void {}
+
+  ngAfterViewInit(): void {
+    this.loadGoogleScript();
+  }
+
+  onSuperAdminChange(): void {
+    // Re-render Google button when switching modes
+    setTimeout(() => {
+      if (!this.form.get('isSuperAdmin')?.value && this.googleInitialized) {
+        this.renderGoogleButton();
+      }
+    }, 100);
+  }
+
+  private loadGoogleScript(): void {
+    if (typeof google !== 'undefined' && google.accounts) {
+      this.initializeGoogle();
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = () => this.initializeGoogle();
+    document.head.appendChild(script);
+  }
+
+  private initializeGoogle(): void {
+    if (!environment.googleClientId) {
+      console.warn('Google Client ID not configured');
+      return;
+    }
+
+    google.accounts.id.initialize({
+      client_id: environment.googleClientId,
+      callback: (response: any) => this.handleGoogleResponse(response)
+    });
+
+    this.googleInitialized = true;
+    this.renderGoogleButton();
+  }
+
+  private renderGoogleButton(): void {
+    const btnContainer = document.getElementById('google-btn');
+    if (btnContainer && !this.form.get('isSuperAdmin')?.value) {
+      btnContainer.innerHTML = ''; // Clear previous button
+      google.accounts.id.renderButton(
+        btnContainer,
+        {
+          theme: 'outline',
+          size: 'large',
+          text: 'signin_with',
+          width: 350
+        }
+      );
+    }
+  }
+
+  private handleGoogleResponse(response: any): void {
+    this.ngZone.run(() => {
+      const slug = this.form.get('slug')?.value;
+      if (!slug) {
+        this.snackBar.open('Ingresa el tenant (slug) antes de usar Google', 'Cerrar', { duration: 3000 });
+        return;
+      }
+
+      this.loading = true;
+      this.auth.googleLogin(slug, response.credential).subscribe({
+        next: (res) => {
+          this.loading = false;
+          if (res.success) {
+            this.snackBar.open('Bienvenido!', 'Cerrar', { duration: 3000 });
+            this.router.navigate(['/dashboard']);
+          } else {
+            this.snackBar.open(res.message || 'Error al iniciar con Google', 'Cerrar', { duration: 5000 });
+          }
+        },
+        error: (err) => {
+          this.loading = false;
+          const message = err.error?.message || 'Error al iniciar con Google';
+          this.snackBar.open(message, 'Cerrar', { duration: 5000 });
+        }
+      });
+    });
+  }
 
   onSubmit(): void {
     if (this.form.invalid) return;
@@ -206,12 +332,12 @@ export class LoginComponent {
             this.router.navigate(['/dashboard']);
           }
         } else {
-          this.snackBar.open(response.message || 'Error al iniciar sesión', 'Cerrar', { duration: 5000 });
+          this.snackBar.open(response.message || 'Error al iniciar sesion', 'Cerrar', { duration: 5000 });
         }
       },
       error: (err) => {
         this.loading = false;
-        this.snackBar.open(err.error?.message || 'Error al iniciar sesión', 'Cerrar', { duration: 5000 });
+        this.snackBar.open(err.error?.message || 'Error al iniciar sesion', 'Cerrar', { duration: 5000 });
       }
     });
   }
