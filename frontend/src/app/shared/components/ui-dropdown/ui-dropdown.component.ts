@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ElementRef, HostListener } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ElementRef, HostListener, ViewChild, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -16,10 +16,12 @@ export interface DropdownItem {
   standalone: true,
   imports: [CommonModule, MatIconModule],
   template: `
-    <div class="dropdown" [class.open]="isOpen">
+    <div class="dropdown">
       <button
+        #triggerBtn
         class="dropdown-trigger"
         [class]="triggerClass"
+        [class.open]="isOpen"
         (click)="toggle($event)"
         type="button"
       >
@@ -28,35 +30,43 @@ export interface DropdownItem {
           <mat-icon>more_vert</mat-icon>
         }
       </button>
-
-      @if (isOpen) {
-        <div class="dropdown-menu" [class]="'dropdown-' + position">
-          @for (item of items; track item.label) {
-            @if (item.divider) {
-              <div class="dropdown-divider"></div>
-            } @else {
-              <button
-                class="dropdown-item"
-                [class.danger]="item.danger"
-                [disabled]="item.disabled"
-                (click)="selectItem(item)"
-                type="button"
-              >
-                @if (item.icon) {
-                  <mat-icon>{{ item.icon }}</mat-icon>
-                }
-                <span>{{ item.label }}</span>
-              </button>
-            }
-          }
-          <ng-content></ng-content>
-        </div>
-      }
     </div>
+
+    @if (isOpen) {
+      <div class="dropdown-overlay" (click)="close()"></div>
+      <div
+        class="dropdown-menu"
+        [style.top.px]="menuTop"
+        [style.left.px]="menuLeft">
+        @for (item of items; track item.label) {
+          @if (item.divider) {
+            <div class="dropdown-divider"></div>
+          } @else {
+            <button
+              class="dropdown-item"
+              [class.danger]="item.danger"
+              [disabled]="item.disabled"
+              (click)="selectItem(item)"
+              type="button"
+            >
+              @if (item.icon) {
+                <mat-icon>{{ item.icon }}</mat-icon>
+              }
+              <span>{{ item.label }}</span>
+            </button>
+          }
+        }
+        <ng-content></ng-content>
+      </div>
+    }
   `,
   styles: [`
-    .dropdown {
+    :host {
+      display: inline-block;
       position: relative;
+    }
+
+    .dropdown {
       display: inline-block;
     }
 
@@ -79,19 +89,29 @@ export interface DropdownItem {
       }
     }
 
-    .dropdown-trigger:hover {
+    .dropdown-trigger:hover,
+    .dropdown-trigger.open {
       background: var(--bg-hover);
       color: var(--text-dark);
     }
 
+    .dropdown-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 99998;
+    }
+
     .dropdown-menu {
-      position: absolute;
-      z-index: 100;
+      position: fixed;
+      z-index: 99999;
       min-width: 180px;
       background: var(--bg-card);
       border: 1px solid var(--border-light);
       border-radius: var(--radius-md);
-      box-shadow: var(--shadow-lg);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
       padding: var(--space-1);
       animation: dropdownFade 0.15s ease;
     }
@@ -105,30 +125,6 @@ export interface DropdownItem {
         opacity: 1;
         transform: translateY(0);
       }
-    }
-
-    .dropdown-right {
-      right: 0;
-      top: 100%;
-      margin-top: var(--space-1);
-    }
-
-    .dropdown-left {
-      left: 0;
-      top: 100%;
-      margin-top: var(--space-1);
-    }
-
-    .dropdown-top-right {
-      right: 0;
-      bottom: 100%;
-      margin-bottom: var(--space-1);
-    }
-
-    .dropdown-top-left {
-      left: 0;
-      bottom: 100%;
-      margin-bottom: var(--space-1);
     }
 
     .dropdown-item {
@@ -182,33 +178,103 @@ export interface DropdownItem {
     }
   `]
 })
-export class UiDropdownComponent {
+export class UiDropdownComponent implements OnDestroy {
   @Input() items: DropdownItem[] = [];
   @Input() position: 'left' | 'right' | 'top-left' | 'top-right' = 'right';
   @Input() triggerClass = '';
   @Input() hasCustomTrigger = false;
   @Output() itemSelected = new EventEmitter<DropdownItem>();
 
+  @ViewChild('triggerBtn') triggerBtn!: ElementRef;
+
   isOpen = false;
+  menuTop = 0;
+  menuLeft = 0;
 
   constructor(private elementRef: ElementRef) {}
 
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    if (!this.elementRef.nativeElement.contains(event.target)) {
-      this.isOpen = false;
+  @HostListener('document:keydown', ['$event'])
+  onKeyDown(event: KeyboardEvent): void {
+    if (this.isOpen && event.key === 'Escape') {
+      this.close();
     }
+  }
+
+  @HostListener('window:resize')
+  @HostListener('window:scroll', ['$event'])
+  onWindowChange(): void {
+    if (this.isOpen) {
+      this.updateMenuPosition();
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.isOpen = false;
   }
 
   toggle(event: MouseEvent): void {
     event.stopPropagation();
-    this.isOpen = !this.isOpen;
+    if (this.isOpen) {
+      this.close();
+    } else {
+      this.open();
+    }
+  }
+
+  open(): void {
+    this.isOpen = true;
+    this.updateMenuPosition();
+  }
+
+  close(): void {
+    this.isOpen = false;
+  }
+
+  updateMenuPosition(): void {
+    if (!this.triggerBtn) return;
+
+    const rect = this.triggerBtn.nativeElement.getBoundingClientRect();
+    const menuWidth = 180;
+    const menuHeight = this.items.length * 40 + 16; // approximate
+
+    // Default: below and to the right
+    let top = rect.bottom + 4;
+    let left = rect.right - menuWidth;
+
+    // Adjust based on position preference
+    if (this.position === 'left' || this.position === 'top-left') {
+      left = rect.left;
+    }
+
+    if (this.position === 'top-left' || this.position === 'top-right') {
+      top = rect.top - menuHeight - 4;
+    }
+
+    // Keep within viewport bounds
+    if (left < 8) {
+      left = 8;
+    }
+    if (left + menuWidth > window.innerWidth - 8) {
+      left = window.innerWidth - menuWidth - 8;
+    }
+
+    // If menu would go below viewport, show above
+    if (top + menuHeight > window.innerHeight - 8) {
+      top = rect.top - menuHeight - 4;
+    }
+    // If menu would go above viewport, show below
+    if (top < 8) {
+      top = rect.bottom + 4;
+    }
+
+    this.menuTop = top;
+    this.menuLeft = left;
   }
 
   selectItem(item: DropdownItem): void {
     if (!item.disabled) {
       this.itemSelected.emit(item);
-      this.isOpen = false;
+      this.close();
     }
   }
 }
