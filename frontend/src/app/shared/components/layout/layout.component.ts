@@ -35,7 +35,17 @@ interface NavGroup {
     MatProgressSpinnerModule
   ],
   template: `
-    <div class="layout" [class.collapsed]="collapsed()">
+    <div class="layout" [class.collapsed]="collapsed()" [class.sidebar-open]="sidebarOpen()">
+      <!-- Mobile Backdrop -->
+      @if (sidebarOpen()) {
+        <div class="mobile-backdrop" (click)="closeSidebar()"></div>
+      }
+
+      <!-- Mobile Menu Button -->
+      <button class="mobile-menu-btn" (click)="toggleSidebar()">
+        <mat-icon>menu</mat-icon>
+      </button>
+
       <!-- Sidebar -->
       <aside class="sidebar">
         <div class="sidebar-header">
@@ -45,8 +55,11 @@ interface NavGroup {
             </div>
             <span class="brand-name">{{ tenantName }}</span>
           </div>
-          <button class="toggle-btn" (click)="toggle()">
+          <button class="toggle-btn desktop-only" (click)="toggle()">
             <mat-icon>{{ collapsed() ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+          </button>
+          <button class="toggle-btn mobile-only" (click)="closeSidebar()">
+            <mat-icon>close</mat-icon>
           </button>
         </div>
 
@@ -61,7 +74,8 @@ interface NavGroup {
                   <a [routerLink]="item.route"
                      routerLinkActive="active"
                      class="menu-item"
-                     [title]="collapsed() ? item.label : ''">
+                     [title]="collapsed() ? item.label : ''"
+                     (click)="onNavClick()">
                     <mat-icon>{{ item.icon }}</mat-icon>
                     <span class="menu-text">{{ item.label }}</span>
                   </a>
@@ -667,10 +681,82 @@ interface NavGroup {
       }
     }
 
+    /* ===== MOBILE MENU BUTTON ===== */
+    .mobile-menu-btn {
+      display: none;
+      position: fixed;
+      top: var(--space-4);
+      left: var(--space-4);
+      z-index: 99;
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      color: var(--text-dark);
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-color);
+      transition: var(--transition);
+
+      mat-icon {
+        font-size: 24px;
+        width: 24px;
+        height: 24px;
+      }
+
+      &:hover {
+        background: var(--bg-hover);
+      }
+    }
+
+    /* Mobile Backdrop */
+    .mobile-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 99;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Desktop/Mobile toggle visibility */
+    .desktop-only {
+      display: flex;
+    }
+
+    .mobile-only {
+      display: none;
+    }
+
     /* ===== RESPONSIVE ===== */
     @media (max-width: 1024px) {
+      .mobile-menu-btn {
+        display: flex;
+      }
+
+      .mobile-backdrop {
+        display: block;
+      }
+
+      .desktop-only {
+        display: none;
+      }
+
+      .mobile-only {
+        display: flex;
+      }
+
       .sidebar {
         transform: translateX(-100%);
+        z-index: 200;
       }
 
       .layout.sidebar-open .sidebar {
@@ -679,6 +765,34 @@ interface NavGroup {
 
       .main, .collapsed .main {
         margin-left: 0;
+        width: 100%;
+      }
+
+      .content {
+        padding: var(--space-4);
+        padding-top: calc(var(--space-4) + 56px); /* Space for mobile menu button */
+      }
+
+      .content-header-actions {
+        top: calc(var(--space-4) + 56px);
+        right: var(--space-4);
+      }
+
+      /* Hide mobile menu button when sidebar is open */
+      .layout.sidebar-open .mobile-menu-btn {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .content {
+        padding: var(--space-3);
+        padding-top: calc(var(--space-3) + 56px);
+      }
+
+      .content-header-actions {
+        top: calc(var(--space-3) + 56px);
+        right: var(--space-3);
       }
     }
 
@@ -692,6 +806,7 @@ export class LayoutComponent implements OnInit {
   private settingsService = inject(SettingsService);
 
   collapsed = signal(false);
+  sidebarOpen = signal(false);
   unreadCount = 0;
   slug = '';
   tenantName = 'SaaS Factory';
@@ -770,6 +885,21 @@ export class LayoutComponent implements OnInit {
 
   toggle(): void {
     this.collapsed.update(v => !v);
+  }
+
+  toggleSidebar(): void {
+    this.sidebarOpen.update(v => !v);
+  }
+
+  closeSidebar(): void {
+    this.sidebarOpen.set(false);
+  }
+
+  onNavClick(): void {
+    // Close sidebar on mobile when navigating
+    if (window.innerWidth <= 1024) {
+      this.closeSidebar();
+    }
   }
 
   getInitials(): string {

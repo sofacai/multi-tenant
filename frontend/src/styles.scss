@@ -2715,3 +2715,207 @@ table.mat-mdc-table {
     box-shadow: var(--shadow-xs);
   }
 }
+
+/* ==========================================
+   MOBILE RESPONSIVE OVERRIDES
+   ========================================== */
+
+@media (max-width: 1024px) {
+  /* Page layout adjustments */
+  .page {
+    padding: var(--space-4);
+    padding-top: var(--space-3);
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-right: 50px;
+    gap: var(--space-3);
+
+    .page-actions {
+      width: 100%;
+      justify-content: flex-start;
+    }
+  }
+
+  /* Stats grid */
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  /* Page layout */
+  .page {
+    padding: var(--space-3);
+  }
+
+  .page-header {
+    padding-right: 40px;
+
+    .page-title h1 {
+      font-size: 1.125rem;
+    }
+
+    .page-subtitle {
+      font-size: 0.8125rem;
+    }
+  }
+
+  /* Stats grid */
+  .stats-row,
+  .stats-row-3 {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  /* Card filters - stack vertically */
+  .card-filters,
+  .filters {
+    flex-direction: column;
+    gap: var(--space-3) !important;
+
+    .mat-mdc-form-field,
+    .search-box,
+    .filter-select,
+    ui-select,
+    ui-search-input {
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+  }
+
+  /* List items - stack on mobile */
+  .list-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .item-main {
+    width: 100%;
+  }
+
+  .item-meta {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  /* Header filters */
+  .header-filters {
+    flex-direction: column;
+    width: 100%;
+
+    .search-box {
+      width: 100%;
+
+      input {
+        width: 100%;
+      }
+    }
+  }
+
+  /* Detail grids */
+  .detail-grid,
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Form rows */
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* Action rows */
+  .action-row {
+    flex-direction: column;
+    align-items: stretch;
+
+    .form-group {
+      min-width: 0;
+    }
+  }
+
+  /* Stat cards */
+  .stat-card {
+    padding: var(--space-4);
+    min-height: auto;
+
+    .stat-content .stat-value {
+      font-size: 1.25rem;
+    }
+  }
+
+  /* Modal adjustments */
+  .modal {
+    max-width: calc(100vw - var(--space-4));
+    max-height: calc(100vh - var(--space-8));
+  }
+
+  .modal-body {
+    padding: var(--space-4);
+  }
+
+  .modal-header,
+  .modal-footer {
+    padding: var(--space-4);
+  }
+
+  /* Back row */
+  .back-row {
+    flex-wrap: wrap;
+
+    h1 {
+      order: 2;
+      width: 100%;
+      margin-top: var(--space-2);
+    }
+  }
+
+  /* Price tags in lists */
+  .price-tag {
+    font-size: 0.875rem;
+    min-width: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Extra small screens */
+  .page {
+    padding: var(--space-2);
+  }
+
+  .page-header {
+    padding-right: 36px;
+  }
+
+  /* Badges - wrap if needed */
+  .item-badges {
+    flex-wrap: wrap;
+  }
+
+  /* Card content padding */
+  .card-filters,
+  .filters {
+    padding: var(--space-3) !important;
+  }
+
+  .list-item {
+    padding: var(--space-3);
+  }
+
+  /* Input groups */
+  .input-group {
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* Modal form */
+  .modal-form .form-row {
+    flex-direction: column;
+  }
+}
