@@ -107,7 +107,9 @@ export interface DropdownItem {
     .dropdown-menu {
       position: fixed;
       z-index: 99999;
-      min-width: 180px;
+      min-width: 160px;
+      max-width: 220px;
+      width: max-content;
       background: var(--bg-card);
       border: 1px solid var(--border-light);
       border-radius: var(--radius-md);
@@ -234,10 +236,10 @@ export class UiDropdownComponent implements OnDestroy {
     if (!this.triggerBtn) return;
 
     const rect = this.triggerBtn.nativeElement.getBoundingClientRect();
-    const menuWidth = 180;
-    const menuHeight = this.items.length * 40 + 16; // approximate
+    const menuWidth = 200; // max approximate
+    const menuHeight = this.items.filter(i => !i.divider).length * 36 + 16;
 
-    // Default: below and to the right
+    // Default: below and aligned to trigger right edge
     let top = rect.bottom + 4;
     let left = rect.right - menuWidth;
 
