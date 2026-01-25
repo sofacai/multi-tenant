@@ -33,6 +33,7 @@ public class GetPlansQueryHandler : IRequestHandler<GetPlansQuery, Result<List<P
                 p.Price,
                 p.BillingPeriod,
                 p.MaxUsers,
+                p.MaxClients,
                 p.IsActive,
                 p.Subscriptions.Count(s => s.Status == SubscriptionStatus.Active)
             ))

@@ -14,17 +14,20 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, Result<Lo
     private readonly ITokenService _tokenService;
     private readonly IDateTimeService _dateTimeService;
     private readonly IEmailService _emailService;
+    private readonly INotificationService _notificationService;
 
     public RegisterCommandHandler(
         IApplicationDbContext context,
         ITokenService tokenService,
         IDateTimeService dateTimeService,
-        IEmailService emailService)
+        IEmailService emailService,
+        INotificationService notificationService)
     {
         _context = context;
         _tokenService = tokenService;
         _dateTimeService = dateTimeService;
         _emailService = emailService;
+        _notificationService = notificationService;
     }
 
     public async Task<Result<LoginResponse>> Handle(RegisterCommand request, CancellationToken cancellationToken)
@@ -33,9 +36,15 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, Result<Lo
         var tenant = await _context.Tenants
             .FirstOrDefaultAsync(t => t.Slug == request.Slug, cancellationToken);
 
-        if (tenant == null || tenant.Status != TenantStatus.Active)
+        if (tenant == null)
         {
-            return Result<LoginResponse>.Fail("Tenant no encontrado o inactivo");
+            return Result<LoginResponse>.Fail("Tenant no encontrado");
+        }
+
+        // Allow registration for Active or PendingRegistration tenants
+        if (tenant.Status != TenantStatus.Active && tenant.Status != TenantStatus.PendingRegistration)
+        {
+            return Result<LoginResponse>.Fail("El tenant no está disponible para registro");
         }
 
         // 2. Find and validate invitation
@@ -88,7 +97,47 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, Result<Lo
         // 5. Mark invitation as accepted
         invitation.AcceptedAt = _dateTimeService.UtcNow;
 
-        // 6. Generate tokens
+        // 6. If this is an Admin registration and tenant is PendingRegistration, activate the tenant
+        if (invitation.Role == UserRole.Admin && tenant.Status == TenantStatus.PendingRegistration)
+        {
+            var oldStatus = tenant.Status;
+            tenant.Status = TenantStatus.Active;
+            tenant.AdminConfirmedAt = _dateTimeService.UtcNow;
+            tenant.UpdatedAt = _dateTimeService.UtcNow;
+
+            // Log the registration confirmation
+            var auditLog = new TenantAuditLog
+            {
+                Id = Guid.NewGuid(),
+                TenantId = tenant.Id,
+                EventType = "RegistrationConfirmed",
+                Description = $"Admin '{user.Email}' confirmó el registro del tenant",
+                OldValue = oldStatus.ToString(),
+                NewValue = TenantStatus.Active.ToString(),
+                Reason = "Registro de administrador completado",
+                PerformedById = user.Id,
+                PerformedByEmail = user.Email,
+                CreatedAt = _dateTimeService.UtcNow
+            };
+            _context.TenantAuditLogs.Add(auditLog);
+
+            // Notify SuperAdmins about tenant registration confirmation
+            try
+            {
+                await _notificationService.NotifySuperAdminsAsync(
+                    NotificationTypes.TenantRegistered,
+                    "Tenant activado",
+                    $"El administrador '{user.Email}' ha confirmado el registro del tenant '{tenant.Name}'",
+                    System.Text.Json.JsonSerializer.Serialize(new { tenantId = tenant.Id, tenantName = tenant.Name, adminEmail = user.Email }),
+                    cancellationToken);
+            }
+            catch
+            {
+                // Log but don't fail
+            }
+        }
+
+        // 7. Generate tokens
         var accessToken = _tokenService.GenerateAccessToken(user, tenant);
         var refreshToken = _tokenService.GenerateRefreshToken();
 

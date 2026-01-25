@@ -6,6 +6,7 @@ import {
   ApiResponse,
   Plan,
   PlanSummary,
+  PlanDetail,
   CreatePlanRequest,
   UpdatePlanRequest
 } from '../models';
@@ -27,6 +28,10 @@ export class PlanService {
 
   getPlan(id: string): Observable<ApiResponse<Plan>> {
     return this.http.get<ApiResponse<Plan>>(`${this.baseUrl}/${id}`);
+  }
+
+  getPlanDetail(id: string): Observable<ApiResponse<PlanDetail>> {
+    return this.http.get<ApiResponse<PlanDetail>>(`${this.baseUrl}/${id}/detail`);
   }
 
   createPlan(request: CreatePlanRequest): Observable<ApiResponse<string>> {

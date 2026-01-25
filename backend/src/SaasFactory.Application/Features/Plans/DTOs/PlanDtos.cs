@@ -21,6 +21,7 @@ public record PlanSummaryDto(
     decimal Price,
     string BillingPeriod,
     int MaxUsers,
+    int? MaxClients,
     bool IsActive,
     int ActiveSubscriptions
 );
@@ -48,4 +49,35 @@ public record UpdatePlanRequest(
     string? Features,
     int SortOrder,
     bool IsActive
+);
+
+public record PlanDetailDto(
+    Guid Id,
+    string Name,
+    string? Description,
+    decimal Price,
+    string Currency,
+    string BillingPeriod,
+    int MaxUsers,
+    int? MaxClients,
+    string? Features,
+    bool IsActive,
+    int SortOrder,
+    DateTime CreatedAt,
+    PlanStatisticsDto Statistics
+);
+
+public record PlanStatisticsDto(
+    int TotalTenants,
+    int ActiveTenants,
+    int InactiveTenants,
+    int SuspendedTenants,
+    int PendingTenants,
+    List<MonthlyGrowthDto> MonthlyGrowth
+);
+
+public record MonthlyGrowthDto(
+    string Month,
+    int Year,
+    int NewTenants
 );

@@ -1,18 +1,24 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive, ActivatedRoute, Router } from '@angular/router';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatBadgeModule } from '@angular/material/badge';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatDividerModule } from '@angular/material/divider';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AuthService, NotificationService, SettingsService } from '../../../core/services';
-import { Notification, TenantDetail } from '../../../core/models';
+import { Notification } from '../../../core/models';
+
+interface NavItem {
+  icon: string;
+  label: string;
+  route: string | string[];
+}
+
+interface NavGroup {
+  title?: string;
+  items: NavItem[];
+}
 
 @Component({
   selector: 'app-layout',
@@ -22,419 +28,829 @@ import { Notification, TenantDetail } from '../../../core/models';
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
-    MatToolbarModule,
-    MatSidenavModule,
-    MatListModule,
     MatIconModule,
     MatButtonModule,
     MatMenuModule,
     MatBadgeModule,
-    MatTooltipModule,
-    MatDividerModule,
     MatProgressSpinnerModule
   ],
   template: `
-    <mat-sidenav-container class="sidenav-container">
-      <mat-sidenav #sidenav mode="side" opened class="sidenav">
-        <div class="logo">
-          <h2>{{ tenantName }}</h2>
-          @if (!auth.isSuperAdmin && slug) {
-            <p class="tenant-slug">{{ slug }}</p>
+    <div class="layout" [class.collapsed]="collapsed()">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="brand">
+            <div class="brand-logo">
+              <mat-icon>hexagon</mat-icon>
+            </div>
+            <span class="brand-name">{{ tenantName }}</span>
+          </div>
+          <button class="toggle-btn" (click)="toggle()">
+            <mat-icon>{{ collapsed() ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+          </button>
+        </div>
+
+        <div class="sidebar-menu">
+          @for (group of navGroups; track group.title) {
+            @if (group.title) {
+              <div class="menu-label">{{ group.title }}</div>
+            }
+            <ul class="menu-list">
+              @for (item of group.items; track item.route) {
+                <li>
+                  <a [routerLink]="item.route"
+                     routerLinkActive="active"
+                     class="menu-item"
+                     [title]="collapsed() ? item.label : ''">
+                    <mat-icon>{{ item.icon }}</mat-icon>
+                    <span class="menu-text">{{ item.label }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
           }
         </div>
 
-        <mat-nav-list>
-          @if (auth.isSuperAdmin) {
-            <h3 matSubheader>Super Admin</h3>
-            <a mat-list-item routerLink="/spradmin/dashboard" routerLinkActive="active">
-              <mat-icon matListItemIcon>dashboard</mat-icon>
-              <span matListItemTitle>Dashboard</span>
+        <div class="sidebar-footer">
+          <div class="user-card">
+            <a class="user-profile" [routerLink]="getProfileRoute()">
+              <div class="user-avatar">{{ getInitials() }}</div>
+              <div class="user-info">
+                <span class="user-name">{{ auth.currentUser?.firstName }}</span>
+                <span class="user-role">{{ getRole() }}</span>
+              </div>
             </a>
-            <a mat-list-item routerLink="/spradmin/tenants" routerLinkActive="active">
-              <mat-icon matListItemIcon>business</mat-icon>
-              <span matListItemTitle>Tenants</span>
-            </a>
-            <a mat-list-item routerLink="/spradmin/plans" routerLinkActive="active">
-              <mat-icon matListItemIcon>credit_card</mat-icon>
-              <span matListItemTitle>Planes</span>
-            </a>
-            <a mat-list-item routerLink="/spradmin/invoices" routerLinkActive="active">
-              <mat-icon matListItemIcon>receipt_long</mat-icon>
-              <span matListItemTitle>Facturacion</span>
-            </a>
-          } @else {
-            <h3 matSubheader>Menu</h3>
-            <a mat-list-item [routerLink]="['/', slug, 'dashboard']" routerLinkActive="active">
-              <mat-icon matListItemIcon>dashboard</mat-icon>
-              <span matListItemTitle>Dashboard</span>
-            </a>
-
-            @if (auth.isAdmin) {
-              <h3 matSubheader>Administracion</h3>
-              <a mat-list-item [routerLink]="['/', slug, 'users']" routerLinkActive="active">
-                <mat-icon matListItemIcon>people</mat-icon>
-                <span matListItemTitle>Usuarios</span>
-              </a>
-              <a mat-list-item [routerLink]="['/', slug, 'settings']" routerLinkActive="active">
-                <mat-icon matListItemIcon>store</mat-icon>
-                <span matListItemTitle>Mi Negocio</span>
-              </a>
-            }
-
-            <h3 matSubheader>Cuenta</h3>
-            <a mat-list-item [routerLink]="['/', slug, 'profile']" routerLinkActive="active">
-              <mat-icon matListItemIcon>person</mat-icon>
-              <span matListItemTitle>Mi Perfil</span>
-            </a>
-          }
-        </mat-nav-list>
-      </mat-sidenav>
-
-      <mat-sidenav-content>
-        <mat-toolbar color="primary">
-          <button mat-icon-button (click)="sidenav.toggle()">
-            <mat-icon>menu</mat-icon>
-          </button>
-          <span class="spacer"></span>
-
-          <!-- Notifications Bell -->
-          <button mat-icon-button
-                  [matMenuTriggerFor]="notificationsMenu"
-                  (menuOpened)="onNotificationsOpen()"
-                  matTooltip="Notificaciones"
-                  class="notification-btn">
-            <mat-icon [matBadge]="unreadCount"
-                      matBadgeColor="warn"
-                      matBadgeSize="small"
-                      [matBadgeHidden]="unreadCount === 0">
-              notifications
-            </mat-icon>
-          </button>
-
-          <!-- Notifications Dropdown -->
-          <mat-menu #notificationsMenu="matMenu" class="notifications-menu">
-            <div class="notifications-header">
-              <span>Notificaciones</span>
-              @if (unreadCount > 0) {
-                <button mat-button color="primary" (click)="markAllAsRead($event)">
-                  Marcar todas leidas
-                </button>
-              }
-            </div>
-            <mat-divider></mat-divider>
-
-            <div class="notifications-list">
-              @if (loadingNotifications) {
-                <div class="notifications-loading">
-                  <mat-spinner diameter="24"></mat-spinner>
-                </div>
-              } @else if (recentNotifications.length === 0) {
-                <div class="notifications-empty">
-                  <mat-icon>notifications_none</mat-icon>
-                  <span>No hay notificaciones</span>
-                </div>
-              } @else {
-                @for (notification of recentNotifications; track notification.id) {
-                  <div class="notification-item"
-                       [class.unread]="!notification.isRead"
-                       (click)="onNotificationClick(notification, $event)">
-                    <div class="notification-icon">
-                      <mat-icon>{{ getNotificationIcon(notification.type) }}</mat-icon>
-                    </div>
-                    <div class="notification-content">
-                      <strong>{{ notification.title }}</strong>
-                      <p>{{ notification.message }}</p>
-                      <small>{{ notification.createdAt | date:'short' }}</small>
-                    </div>
-                  </div>
-                }
-              }
-            </div>
-
-            <mat-divider></mat-divider>
-            <button mat-menu-item class="view-all-btn" (click)="goToNotifications()">
-              <span>Ver todas</span>
-              <mat-icon>arrow_forward</mat-icon>
-            </button>
-          </mat-menu>
-
-          <span class="user-name">{{ auth.currentUser?.firstName }} {{ auth.currentUser?.lastName }}</span>
-          <button mat-icon-button [matMenuTriggerFor]="userMenu">
-            <mat-icon>account_circle</mat-icon>
-          </button>
-          <mat-menu #userMenu="matMenu">
-            @if (!auth.isSuperAdmin && slug) {
-              <button mat-menu-item [routerLink]="['/', slug, 'profile']">
-                <mat-icon>person</mat-icon>
-                Mi Perfil
-              </button>
-            }
-            <button mat-menu-item (click)="auth.logout()">
+            <button class="logout-icon" (click)="auth.logout()" title="Cerrar sesion">
               <mat-icon>logout</mat-icon>
-              Cerrar Sesion
             </button>
-          </mat-menu>
-        </mat-toolbar>
-
-        <div class="content">
-          <router-outlet></router-outlet>
+          </div>
         </div>
-      </mat-sidenav-content>
-    </mat-sidenav-container>
+      </aside>
+
+      <!-- Main -->
+      <div class="main">
+        <!-- Content with integrated header -->
+        <main class="content">
+          <!-- Notifications positioned in top-right -->
+          <div class="content-header-actions">
+            <button class="header-btn"
+                    [matMenuTriggerFor]="notifMenu"
+                    (menuOpened)="loadNotifications()">
+              <mat-icon [matBadge]="unreadCount"
+                        matBadgeColor="warn"
+                        matBadgeSize="small"
+                        [matBadgeHidden]="unreadCount === 0">
+                notifications
+              </mat-icon>
+            </button>
+
+            <mat-menu #notifMenu="matMenu" class="notif-dropdown">
+              <div class="notif-header" (click)="$event.stopPropagation()">
+                <span>Notificaciones</span>
+                @if (unreadCount > 0) {
+                  <button class="mark-btn" (click)="markAllRead($event)">Marcar leidas</button>
+                }
+              </div>
+              <div class="notif-body" (click)="$event.stopPropagation()">
+                @if (loadingNotif) {
+                  <div class="notif-loading"><mat-spinner diameter="24"></mat-spinner></div>
+                } @else if (notifications.length === 0) {
+                  <div class="notif-empty">
+                    <mat-icon>notifications_none</mat-icon>
+                    <span>Sin notificaciones</span>
+                  </div>
+                } @else {
+                  @for (n of notifications; track n.id) {
+                    <div class="notif-item" [class.unread]="!n.isRead" (click)="readNotif(n, $event)">
+                      <div class="notif-dot"></div>
+                      <div class="notif-content">
+                        <strong>{{ n.title }}</strong>
+                        <p>{{ n.message }}</p>
+                        <small>{{ n.createdAt | date:'short' }}</small>
+                      </div>
+                    </div>
+                  }
+                }
+              </div>
+              <div class="notif-footer">
+                <button mat-button color="primary" (click)="goNotifications()">Ver todas</button>
+              </div>
+            </mat-menu>
+          </div>
+
+          <router-outlet></router-outlet>
+        </main>
+      </div>
+    </div>
   `,
   styles: [`
-    .sidenav-container {
-      height: 100vh;
+    .layout {
+      display: flex;
+      min-height: 100vh;
     }
 
-    .sidenav {
-      width: 250px;
-      background: #fafafa;
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 100;
+      transition: var(--transition);
+      overflow: hidden;
     }
 
-    .logo {
-      padding: 20px;
-      text-align: center;
-      border-bottom: 1px solid #e0e0e0;
+    .collapsed .sidebar {
+      width: var(--sidebar-collapsed);
     }
 
-    .logo h2 {
+    .sidebar-header {
+      padding: var(--space-4) var(--space-4);
+      border-bottom: 1px solid var(--sidebar-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 64px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .toggle-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: var(--sidebar-hover);
+      border-radius: var(--radius-sm);
+      color: var(--sidebar-text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+      flex-shrink: 0;
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+      }
+    }
+
+    .collapsed .toggle-btn {
+      margin: 0 auto;
+    }
+
+    .collapsed .sidebar-header {
+      justify-content: center;
+      padding: var(--space-4) var(--space-2);
+    }
+
+    .collapsed .brand {
+      display: none;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--primary) 0%, #8b5cf6 100%);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      mat-icon {
+        color: white;
+        font-size: 24px;
+        width: 24px;
+        height: 24px;
+      }
+    }
+
+    .brand-name {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: white;
+      white-space: nowrap;
+      transition: var(--transition);
+    }
+
+    .collapsed .brand-name {
+      opacity: 0;
+      width: 0;
+    }
+
+    /* Menu */
+    .sidebar-menu {
+      flex: 1;
+      padding: var(--space-4) var(--space-3);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .menu-label {
+      padding: var(--space-3) var(--space-3);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--sidebar-text);
+      opacity: 0.5;
+      margin-top: var(--space-4);
+      white-space: nowrap;
+
+      &:first-child { margin-top: 0; }
+    }
+
+    .collapsed .menu-label {
+      opacity: 0;
+      height: 0;
+      padding: 0;
       margin: 0;
-      color: #667eea;
-      font-size: 1.3rem;
     }
 
-    .logo .tenant-slug {
-      margin: 5px 0 0;
-      font-size: 11px;
-      color: #999;
-      text-transform: lowercase;
+    .menu-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
     }
 
-    mat-nav-list a.active {
-      background: rgba(103, 126, 234, 0.1);
-      color: #667eea;
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: 11px var(--space-3);
+      margin: 2px 0;
+      border-radius: var(--radius-md);
+      color: var(--sidebar-text);
+      text-decoration: none;
+      transition: var(--transition);
+      white-space: nowrap;
+
+      mat-icon {
+        font-size: 22px;
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
+        transition: var(--transition);
+      }
+
+      .menu-text {
+        font-size: 0.9375rem;
+        font-weight: 400;
+        transition: var(--transition);
+      }
+
+      &:hover {
+        background: var(--sidebar-hover);
+        color: var(--sidebar-text-active);
+      }
+
+      &.active {
+        background: var(--sidebar-active);
+        color: var(--primary);
+
+        mat-icon { color: var(--primary); }
+        .menu-text { font-weight: 500; }
+      }
     }
 
-    .spacer {
-      flex: 1 1 auto;
+    .collapsed .menu-item {
+      justify-content: center;
+      padding: 12px;
+
+      .menu-text {
+        opacity: 0;
+        width: 0;
+      }
     }
 
-    .notification-btn {
-      margin-right: 8px;
+    /* Sidebar Footer */
+    .sidebar-footer {
+      padding: var(--space-4);
+      border-top: 1px solid var(--sidebar-border);
     }
 
-    .user-name {
-      margin-right: 10px;
-      font-size: 14px;
+    .user-card {
+      display: flex;
+      align-items: center;
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--sidebar-border);
+      background: transparent;
     }
 
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex: 1;
+      min-width: 0;
+      text-decoration: none;
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      transition: var(--transition);
+      color: inherit;
+
+      &:hover {
+        background: var(--sidebar-hover);
+      }
+    }
+
+    a.user-profile {
+      cursor: pointer;
+
+      &:hover {
+        background: var(--sidebar-hover);
+      }
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary) 0%, #8b5cf6 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .user-info {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+
+      .user-name {
+        display: block;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: white;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+      }
+
+      .user-role {
+        display: block;
+        font-size: 0.6875rem;
+        color: var(--sidebar-text);
+      }
+    }
+
+    .logout-icon {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      color: var(--sidebar-text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+      flex-shrink: 0;
+      margin-left: var(--space-2);
+
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+      }
+
+      &:hover {
+        background: rgba(239, 68, 68, 0.15);
+        color: var(--danger);
+      }
+    }
+
+    .collapsed .user-info {
+      display: none;
+    }
+
+    .collapsed .user-card {
+      flex-direction: column;
+      gap: var(--space-2);
+      padding: var(--space-2);
+    }
+
+    .collapsed .user-profile {
+      padding: 4px;
+    }
+
+    .collapsed .logout-icon {
+      margin-left: 0;
+    }
+
+    /* ===== MAIN ===== */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      transition: margin-left 0.2s ease;
+      width: calc(100% - var(--sidebar-width));
+    }
+
+    .collapsed .main {
+      margin-left: var(--sidebar-collapsed);
+      width: calc(100% - var(--sidebar-collapsed));
+    }
+
+    /* Content */
     .content {
-      padding: 20px;
-      min-height: calc(100vh - 64px);
-      background: #f5f5f5;
+      flex: 1;
+      padding: var(--space-5);
+      overflow-x: hidden;
+      position: relative;
     }
 
-    /* Notifications dropdown styles */
-    .notifications-header {
+    /* Content Header Actions - positioned to align with page title */
+    .content-header-actions {
+      position: absolute;
+      top: var(--space-5);
+      right: var(--space-5);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      z-index: 10;
+    }
+
+    .header-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: var(--bg-card);
+      border-radius: 50%;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+
+      &:hover {
+        color: var(--primary);
+        border-color: var(--primary);
+      }
+    }
+
+    /* ===== NOTIFICATIONS ===== */
+    ::ng-deep .notif-dropdown {
+      width: 360px;
+      max-width: 95vw;
+      border-radius: var(--radius-lg) !important;
+      box-shadow: var(--shadow-lg) !important;
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+
+      .mat-mdc-menu-content {
+        padding: 0 !important;
+      }
+    }
+
+    .notif-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 16px;
+      padding: var(--space-4);
+      background: var(--bg-input);
+      border-bottom: 1px solid var(--border-light);
+
+      span {
+        font-weight: 600;
+        font-size: 0.875rem;
+        color: var(--text-dark);
+      }
+    }
+
+    .mark-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.75rem;
       font-weight: 500;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 20px;
+      transition: var(--transition);
+
+      &:hover {
+        background: var(--primary-light);
+      }
     }
 
-    .notifications-header button {
-      font-size: 12px;
-    }
-
-    .notifications-list {
-      max-height: 350px;
+    .notif-body {
+      max-height: 320px;
       overflow-y: auto;
-      min-width: 320px;
     }
 
-    .notifications-loading {
-      display: flex;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    .notifications-empty {
+    .notif-loading, .notif-empty {
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 24px;
-      color: #999;
+      justify-content: center;
+      padding: var(--space-8) var(--space-4);
+      color: var(--text-muted);
+      gap: var(--space-2);
+
+      mat-icon {
+        font-size: 40px;
+        width: 40px;
+        height: 40px;
+        opacity: 0.3;
+        color: var(--text-light);
+      }
+
+      span {
+        font-size: 0.8125rem;
+      }
     }
 
-    .notifications-empty mat-icon {
-      font-size: 32px;
-      width: 32px;
-      height: 32px;
-      margin-bottom: 8px;
-    }
-
-    .notification-item {
+    .notif-item {
       display: flex;
-      padding: 12px 16px;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
       cursor: pointer;
-      border-left: 3px solid transparent;
+      transition: var(--transition);
+      border-bottom: 1px solid var(--border-light);
+
+      &:hover { background: var(--bg-hover); }
+      &:last-child { border-bottom: none; }
+
+      &.unread {
+        background: rgba(91, 107, 255, 0.03);
+        .notif-dot {
+          opacity: 1;
+          background: var(--primary);
+        }
+      }
     }
 
-    .notification-item:hover {
-      background: #f5f5f5;
+    .notif-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border-color);
+      margin-top: 5px;
+      flex-shrink: 0;
     }
 
-    .notification-item.unread {
-      background: #e3f2fd;
-      border-left-color: #1976d2;
-    }
-
-    .notification-icon {
-      margin-right: 12px;
-      color: #666;
-    }
-
-    .notification-content {
+    .notif-content {
       flex: 1;
       min-width: 0;
+
+      strong {
+        display: block;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--text-dark);
+        margin-bottom: 2px;
+        line-height: 1.3;
+      }
+
+      p {
+        margin: 0 0 4px 0;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        line-height: 1.4;
+      }
+
+      small {
+        font-size: 0.6875rem;
+        color: var(--text-light);
+      }
     }
 
-    .notification-content strong {
-      display: block;
-      font-size: 13px;
-      margin-bottom: 2px;
+    .notif-footer {
+      padding: var(--space-2);
+      border-top: 1px solid var(--border-light);
+      text-align: center;
+      background: var(--bg-input);
+
+      button {
+        font-size: 0.8125rem !important;
+        font-weight: 500;
+      }
     }
 
-    .notification-content p {
-      margin: 0;
-      font-size: 12px;
-      color: #666;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1024px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .layout.sidebar-open .sidebar {
+        transform: translateX(0);
+      }
+
+      .main, .collapsed .main {
+        margin-left: 0;
+      }
     }
 
-    .notification-content small {
-      color: #999;
-      font-size: 11px;
-    }
-
-    .view-all-btn {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      color: #1976d2;
-    }
-
-    .view-all-btn mat-icon {
-      font-size: 18px;
-      width: 18px;
-      height: 18px;
-    }
   `]
 })
 export class LayoutComponent implements OnInit {
   auth = inject(AuthService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  private notificationService = inject(NotificationService);
+  private notifService = inject(NotificationService);
   private settingsService = inject(SettingsService);
 
+  collapsed = signal(false);
   unreadCount = 0;
   slug = '';
   tenantName = 'SaaS Factory';
-  recentNotifications: Notification[] = [];
-  loadingNotifications = false;
+  notifications: Notification[] = [];
+  loadingNotif = false;
+  navGroups: NavGroup[] = [];
 
   ngOnInit(): void {
-    this.slug = this.route.snapshot.paramMap.get('slug') || this.auth.tenantSlug || '';
+    // Intentar obtener el slug de múltiples fuentes
+    this.slug = this.route.snapshot.paramMap.get('slug')
+      || this.route.parent?.snapshot.paramMap.get('slug')
+      || this.route.parent?.parent?.snapshot.paramMap.get('slug')
+      || this.auth.tenantSlug
+      || '';
 
-    if (!this.slug) {
-      this.slug = this.route.parent?.snapshot.paramMap.get('slug') || '';
+    // También extraer del URL actual si no se encontró
+    if (!this.slug && !this.auth.isSuperAdmin) {
+      const urlParts = this.router.url.split('/').filter(p => p);
+      if (urlParts.length > 0 && urlParts[0] !== 'spradmin') {
+        this.slug = urlParts[0];
+      }
     }
 
-    this.loadUnreadCount();
+    this.buildNav();
+    this.loadUnread();
 
-    // Load tenant name for non-superadmin users
     if (!this.auth.isSuperAdmin) {
-      this.loadTenantSettings();
+      this.loadSettings();
     }
   }
 
-  loadTenantSettings(): void {
+  buildNav(): void {
+    if (this.auth.isSuperAdmin) {
+      this.navGroups = [
+        {
+          items: [
+            { icon: 'space_dashboard', label: 'Dashboard', route: '/spradmin/dashboard' }
+          ]
+        },
+        {
+          title: 'Gestion',
+          items: [
+            { icon: 'apartment', label: 'Tenants', route: '/spradmin/tenants' },
+            { icon: 'payments', label: 'Planes', route: '/spradmin/plans' },
+            { icon: 'receipt_long', label: 'Facturacion', route: '/spradmin/invoices' }
+          ]
+        }
+      ];
+    } else {
+      this.navGroups = [
+        {
+          items: [
+            { icon: 'space_dashboard', label: 'Dashboard', route: ['/', this.slug, 'dashboard'] }
+          ]
+        }
+      ];
+
+      if (this.auth.isAdmin) {
+        this.navGroups.push({
+          title: 'Administracion',
+          items: [
+            { icon: 'group', label: 'Usuarios', route: ['/', this.slug, 'users'] },
+            { icon: 'storefront', label: 'Mi Negocio', route: ['/', this.slug, 'settings'] }
+          ]
+        });
+      }
+
+      this.navGroups.push({
+        title: 'Cuenta',
+        items: [
+          { icon: 'account_circle', label: 'Mi Perfil', route: ['/', this.slug, 'profile'] }
+        ]
+      });
+    }
+  }
+
+  toggle(): void {
+    this.collapsed.update(v => !v);
+  }
+
+  getInitials(): string {
+    const f = this.auth.currentUser?.firstName?.[0] || '';
+    const l = this.auth.currentUser?.lastName?.[0] || '';
+    return (f + l).toUpperCase() || 'U';
+  }
+
+  getRole(): string {
+    if (this.auth.isSuperAdmin) return 'Super Admin';
+    if (this.auth.isAdmin) return 'Admin';
+    return 'Usuario';
+  }
+
+  getProfileRoute(): string[] {
+    if (this.auth.isSuperAdmin) {
+      return ['/spradmin/profile'];
+    }
+    const slug = this.slug || this.auth.tenantSlug || '';
+    if (slug) {
+      return ['/', slug, 'profile'];
+    }
+    return ['/'];
+  }
+
+  loadSettings(): void {
     this.settingsService.getSettings().subscribe({
-      next: (response) => {
-        if (response.success && response.data) {
-          this.tenantName = response.data.name || 'Mi Negocio';
+      next: (res) => {
+        if (res.success && res.data) {
+          this.tenantName = res.data.name || 'Mi Negocio';
         }
       }
     });
   }
 
-  loadUnreadCount(): void {
-    this.notificationService.getUnreadCount().subscribe({
-      next: (response) => {
-        if (response.success && response.data) {
-          this.unreadCount = response.data.unreadCount;
+  loadUnread(): void {
+    this.notifService.getUnreadCount().subscribe({
+      next: (res) => {
+        if (res.success && res.data) {
+          this.unreadCount = res.data.unreadCount;
         }
       }
     });
   }
 
-  onNotificationsOpen(): void {
-    this.loadingNotifications = true;
-    this.notificationService.getNotifications(1, 5).subscribe({
-      next: (response) => {
-        this.loadingNotifications = false;
-        if (response.success && response.data) {
-          this.recentNotifications = response.data.items;
+  loadNotifications(): void {
+    this.loadingNotif = true;
+    this.notifService.getNotifications(1, 5).subscribe({
+      next: (res) => {
+        this.loadingNotif = false;
+        if (res.success && res.data) {
+          this.notifications = res.data.items;
         }
       },
-      error: () => {
-        this.loadingNotifications = false;
-      }
+      error: () => this.loadingNotif = false
     });
   }
 
-  onNotificationClick(notification: Notification, event: Event): void {
-    event.stopPropagation();
-    if (!notification.isRead) {
-      this.notificationService.markAsRead(notification.id).subscribe({
+  readNotif(n: Notification, e: Event): void {
+    e.stopPropagation();
+    if (!n.isRead) {
+      this.notifService.markAsRead(n.id).subscribe({
         next: () => {
-          notification.isRead = true;
+          n.isRead = true;
           this.unreadCount = Math.max(0, this.unreadCount - 1);
         }
       });
     }
   }
 
-  markAllAsRead(event: Event): void {
-    event.stopPropagation();
-    this.notificationService.markAllAsRead().subscribe({
+  markAllRead(e: Event): void {
+    e.stopPropagation();
+    this.notifService.markAllAsRead().subscribe({
       next: () => {
-        this.recentNotifications.forEach(n => n.isRead = true);
+        this.notifications.forEach(n => n.isRead = true);
         this.unreadCount = 0;
       }
     });
   }
 
-  getNotificationIcon(type: string): string {
-    const icons: Record<string, string> = {
-      'info': 'info',
-      'warning': 'warning',
-      'error': 'error',
-      'success': 'check_circle',
-      'invitation': 'mail',
-      'user': 'person',
-      'system': 'settings'
-    };
-    return icons[type] || 'notifications';
-  }
-
-  goToNotifications(): void {
+  goNotifications(): void {
     if (this.auth.isSuperAdmin) {
       this.router.navigate(['/spradmin/notifications']);
     } else if (this.slug) {

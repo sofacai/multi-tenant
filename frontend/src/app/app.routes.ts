@@ -22,27 +22,35 @@ export const routes: Routes = [
         children: [
           {
             path: 'dashboard',
-            loadComponent: () => import('./features/admin/dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent)
+            loadComponent: () => import('./features/superadmin/dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent)
           },
           {
             path: 'tenants',
-            loadComponent: () => import('./features/admin/tenants/tenants-list.component').then(m => m.TenantsListComponent)
+            loadComponent: () => import('./features/superadmin/tenants/tenants-list.component').then(m => m.TenantsListComponent)
           },
           {
             path: 'tenants/:id',
-            loadComponent: () => import('./features/admin/tenants/tenant-detail.component').then(m => m.TenantDetailComponent)
+            loadComponent: () => import('./features/superadmin/tenants/tenant-detail.component').then(m => m.TenantDetailComponent)
           },
           {
             path: 'plans',
-            loadComponent: () => import('./features/admin/plans/plans-list.component').then(m => m.PlansListComponent)
+            loadComponent: () => import('./features/superadmin/plans/plans-list.component').then(m => m.PlansListComponent)
+          },
+          {
+            path: 'plans/:id',
+            loadComponent: () => import('./features/superadmin/plans/plan-detail.component').then(m => m.PlanDetailComponent)
           },
           {
             path: 'invoices',
-            loadComponent: () => import('./features/admin/invoices/invoices-list.component').then(m => m.InvoicesListComponent)
+            loadComponent: () => import('./features/superadmin/invoices/invoices-list.component').then(m => m.InvoicesListComponent)
           },
           {
             path: 'notifications',
-            loadComponent: () => import('./features/notifications/notifications.component').then(m => m.NotificationsComponent)
+            loadComponent: () => import('./features/user/notifications/notifications.component').then(m => m.NotificationsComponent)
+          },
+          {
+            path: 'profile',
+            loadComponent: () => import('./features/user/profile/profile.component').then(m => m.ProfileComponent)
           },
           { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
         ]
@@ -86,25 +94,25 @@ export const routes: Routes = [
         children: [
           {
             path: 'dashboard',
-            loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent)
+            loadComponent: () => import('./features/user/dashboard/dashboard.component').then(m => m.DashboardComponent)
           },
           {
             path: 'users',
             canActivate: [adminGuard],
-            loadComponent: () => import('./features/users/users-list.component').then(m => m.UsersListComponent)
+            loadComponent: () => import('./features/tenant-admin/users/users-list.component').then(m => m.UsersListComponent)
           },
           {
             path: 'settings',
             canActivate: [adminGuard],
-            loadComponent: () => import('./features/settings/settings.component').then(m => m.SettingsComponent)
+            loadComponent: () => import('./features/tenant-admin/settings/settings.component').then(m => m.SettingsComponent)
           },
           {
             path: 'profile',
-            loadComponent: () => import('./features/profile/profile.component').then(m => m.ProfileComponent)
+            loadComponent: () => import('./features/user/profile/profile.component').then(m => m.ProfileComponent)
           },
           {
             path: 'notifications',
-            loadComponent: () => import('./features/notifications/notifications.component').then(m => m.NotificationsComponent)
+            loadComponent: () => import('./features/user/notifications/notifications.component').then(m => m.NotificationsComponent)
           },
           { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
         ]
@@ -113,19 +121,38 @@ export const routes: Routes = [
   },
 
   // ==========================================
+  // GLOBAL AUTH ROUTES
+  // ==========================================
+  {
+    path: 'login',
+    canActivate: [noAuthGuard],
+    loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent)
+  },
+  {
+    path: 'forgot-password',
+    canActivate: [noAuthGuard],
+    loadComponent: () => import('./features/auth/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent)
+  },
+  {
+    path: 'reset-password',
+    canActivate: [noAuthGuard],
+    loadComponent: () => import('./features/auth/reset-password/reset-password.component').then(m => m.ResetPasswordComponent)
+  },
+
+  // ==========================================
   // ROOT & FALLBACK
   // ==========================================
   {
     path: 'unauthorized',
-    loadComponent: () => import('./features/unauthorized/unauthorized.component').then(m => m.UnauthorizedComponent)
+    loadComponent: () => import('./features/public/unauthorized/unauthorized.component').then(m => m.UnauthorizedComponent)
   },
   {
     path: '',
     pathMatch: 'full',
-    loadComponent: () => import('./features/landing/landing.component').then(m => m.LandingComponent)
+    loadComponent: () => import('./features/public/landing/landing.component').then(m => m.LandingComponent)
   },
   {
     path: '**',
-    loadComponent: () => import('./features/landing/landing.component').then(m => m.LandingComponent)
+    loadComponent: () => import('./features/public/landing/landing.component').then(m => m.LandingComponent)
   }
 ];

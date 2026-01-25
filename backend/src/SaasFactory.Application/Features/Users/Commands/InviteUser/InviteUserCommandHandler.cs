@@ -15,6 +15,7 @@ public class InviteUserCommandHandler : IRequestHandler<InviteUserCommand, Resul
     private readonly IEmailService _emailService;
     private readonly IDateTimeService _dateTimeService;
     private readonly IConfiguration _configuration;
+    private readonly INotificationService _notificationService;
 
     public InviteUserCommandHandler(
         IApplicationDbContext context,
@@ -22,7 +23,8 @@ public class InviteUserCommandHandler : IRequestHandler<InviteUserCommand, Resul
         ICurrentUserService currentUserService,
         IEmailService emailService,
         IDateTimeService dateTimeService,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        INotificationService notificationService)
     {
         _context = context;
         _currentTenantService = currentTenantService;
@@ -30,6 +32,7 @@ public class InviteUserCommandHandler : IRequestHandler<InviteUserCommand, Resul
         _emailService = emailService;
         _dateTimeService = dateTimeService;
         _configuration = configuration;
+        _notificationService = notificationService;
     }
 
     public async Task<Result<Guid>> Handle(InviteUserCommand request, CancellationToken cancellationToken)
@@ -64,13 +67,33 @@ public class InviteUserCommandHandler : IRequestHandler<InviteUserCommand, Resul
             return Result<Guid>.Fail("Ya existe una invitación pendiente para este email");
         }
 
-        // Get tenant for invitation email
+        // Get tenant with plan for invitation email and limit validation
         var tenant = await _context.Tenants
+            .Include(t => t.Plan)
             .FirstOrDefaultAsync(t => t.Id == tenantId.Value, cancellationToken);
 
         if (tenant == null)
         {
             return Result<Guid>.Fail("Tenant no encontrado");
+        }
+
+        // Validate user limit (MaxUsers = 0 means unlimited)
+        if (tenant.Plan != null && tenant.Plan.MaxUsers > 0)
+        {
+            var currentUsersCount = await _context.Users
+                .CountAsync(u => u.TenantId == tenantId.Value && u.DeletedAt == null, cancellationToken);
+
+            var pendingInvitationsCount = await _context.Invitations
+                .CountAsync(i => i.TenantId == tenantId.Value &&
+                                 i.AcceptedAt == null &&
+                                 i.ExpiresAt > _dateTimeService.UtcNow, cancellationToken);
+
+            var totalCount = currentUsersCount + pendingInvitationsCount;
+
+            if (totalCount >= tenant.Plan.MaxUsers)
+            {
+                return Result<Guid>.Fail($"Has alcanzado el límite de {tenant.Plan.MaxUsers} usuarios de tu plan {tenant.Plan.Name}. Actualiza tu plan para agregar más usuarios.");
+            }
         }
 
         // Create invitation
@@ -106,6 +129,51 @@ public class InviteUserCommandHandler : IRequestHandler<InviteUserCommand, Resul
         catch
         {
             // Log but don't fail - invitation is saved
+        }
+
+        // Check user limit and send warnings if approaching
+        if (tenant.Plan != null && tenant.Plan.MaxUsers > 0)
+        {
+            var currentUsersCount = await _context.Users
+                .CountAsync(u => u.TenantId == tenantId.Value && u.DeletedAt == null, cancellationToken);
+
+            var pendingInvitationsCount = await _context.Invitations
+                .CountAsync(i => i.TenantId == tenantId.Value &&
+                                 i.AcceptedAt == null &&
+                                 i.ExpiresAt > _dateTimeService.UtcNow, cancellationToken);
+
+            var totalCount = currentUsersCount + pendingInvitationsCount;
+            var usagePercent = (double)totalCount / tenant.Plan.MaxUsers * 100;
+
+            try
+            {
+                if (totalCount >= tenant.Plan.MaxUsers)
+                {
+                    // Notify tenant admins that limit is reached
+                    await _notificationService.NotifyTenantAdminsAsync(
+                        tenantId.Value,
+                        NotificationTypes.UserLimitReached,
+                        "Límite de usuarios alcanzado",
+                        $"Has alcanzado el límite de {tenant.Plan.MaxUsers} usuarios de tu plan {tenant.Plan.Name}. Considera actualizar tu plan.",
+                        System.Text.Json.JsonSerializer.Serialize(new { maxUsers = tenant.Plan.MaxUsers, currentUsers = totalCount, planName = tenant.Plan.Name }),
+                        cancellationToken);
+                }
+                else if (usagePercent >= 80)
+                {
+                    // Notify tenant admins that they're approaching the limit
+                    await _notificationService.NotifyTenantAdminsAsync(
+                        tenantId.Value,
+                        NotificationTypes.UserLimitWarning,
+                        "Acercándose al límite de usuarios",
+                        $"Has utilizado {totalCount} de {tenant.Plan.MaxUsers} usuarios ({usagePercent:F0}%). Considera actualizar tu plan.",
+                        System.Text.Json.JsonSerializer.Serialize(new { maxUsers = tenant.Plan.MaxUsers, currentUsers = totalCount, usagePercent, planName = tenant.Plan.Name }),
+                        cancellationToken);
+                }
+            }
+            catch
+            {
+                // Log but don't fail
+            }
         }
 
         return Result<Guid>.Ok(invitation.Id, "Invitación enviada exitosamente");

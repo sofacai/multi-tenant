@@ -17,7 +17,7 @@ public class PublicController : ControllerBase
     }
 
     /// <summary>
-    /// Check if a tenant exists and is active
+    /// Check if a tenant exists (any status)
     /// </summary>
     [HttpGet("tenants/{slug}/exists")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -26,7 +26,7 @@ public class PublicController : ControllerBase
     {
         var tenant = await _context.Tenants
             .AsNoTracking()
-            .FirstOrDefaultAsync(t => t.Slug == slug && t.Status == TenantStatus.Active);
+            .FirstOrDefaultAsync(t => t.Slug == slug);
 
         if (tenant == null)
         {
@@ -37,7 +37,8 @@ public class PublicController : ControllerBase
         {
             exists = true,
             name = tenant.Name,
-            slug = tenant.Slug
+            slug = tenant.Slug,
+            status = tenant.Status.ToString()
         });
     }
 }

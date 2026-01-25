@@ -4,6 +4,7 @@ using SaasFactory.Application.Features.Plans.Commands.CreatePlan;
 using SaasFactory.Application.Features.Plans.Commands.UpdatePlan;
 using SaasFactory.Application.Features.Plans.DTOs;
 using SaasFactory.Application.Features.Plans.Queries.GetPlanById;
+using SaasFactory.Application.Features.Plans.Queries.GetPlanDetail;
 using SaasFactory.Application.Features.Plans.Queries.GetPlans;
 
 namespace SaasFactory.API.Controllers;
@@ -25,12 +26,29 @@ public class AdminPlansController : BaseApiController
     }
 
     /// <summary>
-    /// Get plan by ID
+    /// Get plan by ID (basic info)
     /// </summary>
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetPlan(Guid id)
     {
         var query = new GetPlanByIdQuery(id);
+        var result = await Mediator.Send(query);
+
+        if (!result.Success)
+        {
+            return NotFound(result);
+        }
+
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Get plan detail with statistics
+    /// </summary>
+    [HttpGet("{id:guid}/detail")]
+    public async Task<IActionResult> GetPlanDetail(Guid id)
+    {
+        var query = new GetPlanDetailQuery(id);
         var result = await Mediator.Send(query);
 
         if (!result.Success)

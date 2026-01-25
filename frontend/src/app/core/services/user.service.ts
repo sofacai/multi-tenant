@@ -60,6 +60,10 @@ export class UserService {
     return this.http.patch<ApiResponse>(`${this.baseUrl}/${id}/status`, { status });
   }
 
+  deleteUser(id: string): Observable<ApiResponse> {
+    return this.http.delete<ApiResponse>(`${this.baseUrl}/${id}`);
+  }
+
   // Invitations
   getInvitations(pendingOnly = true): Observable<ApiResponse<Invitation[]>> {
     const params = new HttpParams().set('pendingOnly', pendingOnly.toString());

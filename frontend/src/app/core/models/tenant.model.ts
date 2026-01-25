@@ -70,7 +70,8 @@ export enum TenantStatus {
   Active = 'Active',
   Inactive = 'Inactive',
   Suspended = 'Suspended',
-  Unpaid = 'Unpaid'  // Impago
+  Unpaid = 'Unpaid',  // Impago
+  PendingRegistration = 'PendingRegistration'  // Pendiente de registro
 }
 
 export interface CreateTenantRequest {

@@ -15,19 +15,22 @@ public class CreateTenantCommandHandler : IRequestHandler<CreateTenantCommand, R
     private readonly IDateTimeService _dateTimeService;
     private readonly IConfiguration _configuration;
     private readonly ICurrentUserService _currentUserService;
+    private readonly INotificationService _notificationService;
 
     public CreateTenantCommandHandler(
         IApplicationDbContext context,
         IEmailService emailService,
         IDateTimeService dateTimeService,
         IConfiguration configuration,
-        ICurrentUserService currentUserService)
+        ICurrentUserService currentUserService,
+        INotificationService notificationService)
     {
         _context = context;
         _emailService = emailService;
         _dateTimeService = dateTimeService;
         _configuration = configuration;
         _currentUserService = currentUserService;
+        _notificationService = notificationService;
     }
 
     public async Task<Result<CreateTenantResponse>> Handle(CreateTenantCommand request, CancellationToken cancellationToken)
@@ -50,13 +53,13 @@ public class CreateTenantCommandHandler : IRequestHandler<CreateTenantCommand, R
             return Result<CreateTenantResponse>.Fail("Plan no encontrado o inactivo");
         }
 
-        // 3. Create tenant
+        // 3. Create tenant (starts as PendingRegistration until admin confirms)
         var tenant = new Tenant
         {
             PlanId = request.PlanId,
             Name = request.Name,
             Slug = request.Slug.ToLower(),
-            Status = TenantStatus.Active,
+            Status = TenantStatus.PendingRegistration,
             Timezone = "UTC",
             CreatedAt = _dateTimeService.UtcNow,
             UpdatedAt = _dateTimeService.UtcNow
@@ -177,7 +180,22 @@ public class CreateTenantCommandHandler : IRequestHandler<CreateTenantCommand, R
 
         await _context.SaveChangesAsync(cancellationToken);
 
-        // 8. Send invitation email
+        // 8. Notify SuperAdmins about new tenant
+        try
+        {
+            await _notificationService.NotifySuperAdminsAsync(
+                NotificationTypes.NewTenant,
+                "Nuevo tenant creado",
+                $"Se ha creado el tenant '{tenant.Name}' con el plan '{plan.Name}'. Admin: {request.AdminEmail}",
+                System.Text.Json.JsonSerializer.Serialize(new { tenantId = tenant.Id, tenantName = tenant.Name, planName = plan.Name }),
+                cancellationToken);
+        }
+        catch
+        {
+            // Log but don't fail - notification service might be down
+        }
+
+        // 9. Send invitation email
         var invitationSent = false;
         try
         {

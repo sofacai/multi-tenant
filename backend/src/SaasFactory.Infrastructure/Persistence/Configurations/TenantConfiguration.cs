@@ -72,6 +72,9 @@ public class TenantConfiguration : IEntityTypeConfiguration<Tenant>
             .HasColumnName("updated_at")
             .IsRequired();
 
+        builder.Property(t => t.AdminConfirmedAt)
+            .HasColumnName("admin_confirmed_at");
+
         builder.Property(t => t.DeletedAt)
             .HasColumnName("deleted_at");
 

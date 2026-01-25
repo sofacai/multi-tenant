@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SaasFactory.Application.Features.Users.Commands.DeleteUser;
 using SaasFactory.Application.Features.Users.Commands.InviteUser;
 using SaasFactory.Application.Features.Users.Commands.UpdateUser;
 using SaasFactory.Application.Features.Users.Commands.UpdateUserRole;
@@ -122,6 +123,24 @@ public class UsersController : BaseApiController
     public async Task<IActionResult> UpdateUserStatus(Guid id, [FromBody] UpdateUserStatusRequest request)
     {
         var command = new UpdateUserStatusCommand(id, request.Status);
+        var result = await Mediator.Send(command);
+
+        if (!result.Success)
+        {
+            return BadRequest(result);
+        }
+
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Delete user (soft delete)
+    /// </summary>
+    [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "Admin,SuperAdmin")]
+    public async Task<IActionResult> DeleteUser(Guid id)
+    {
+        var command = new DeleteUserCommand(id);
         var result = await Mediator.Send(command);
 
         if (!result.Success)

@@ -608,6 +608,10 @@ namespace SaasFactory.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(300)")
                         .HasColumnName("address");
 
+                    b.Property<DateTime?>("AdminConfirmedAt")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("admin_confirmed_at");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2")
                         .HasColumnName("created_at");
