@@ -130,6 +130,50 @@ import { MatIconModule } from '@angular/material/icon';
       padding: 0 var(--space-2);
       color: var(--text-muted);
     }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .pagination {
+        flex-direction: row;
+        gap: var(--space-2);
+        padding: var(--space-2) var(--space-3);
+      }
+
+      .pagination-info {
+        font-size: 0.75rem;
+        white-space: nowrap;
+      }
+
+      .pagination-controls {
+        gap: 2px;
+      }
+
+      .pagination-btn {
+        min-width: 28px;
+        height: 28px;
+        padding: 0;
+
+        mat-icon {
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+        }
+      }
+
+      .pagination-page {
+        font-size: 0.75rem;
+      }
+
+      .pagination-ellipsis {
+        padding: 0 var(--space-1);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .pagination-info {
+        display: none;
+      }
+    }
   `]
 })
 export class UiPaginationComponent {

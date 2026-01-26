@@ -363,7 +363,44 @@ import {
 
     @media (max-width: 768px) {
       .stats-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-3);
+      }
+
+      .revenue-card {
+        padding: var(--space-4);
+      }
+
+      .revenue-value {
+        font-size: 1.5rem;
+      }
+
+      .list-item {
+        padding: var(--space-2) var(--space-3);
+      }
+
+      .item-badges {
+        flex-direction: column;
+        gap: var(--space-1);
+        align-items: flex-end;
+      }
+
+      .item-title {
+        font-size: 0.75rem;
+      }
+
+      .item-sub {
+        font-size: 0.625rem;
+      }
+
+      .chart-container {
+        height: 220px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats-row {
+        gap: var(--space-2);
       }
     }
   `]

@@ -470,49 +470,36 @@ import {
     /* Mobile Responsive */
     @media (max-width: 768px) {
       .stats-row {
-        display: flex;
-        overflow-x: auto;
-        gap: var(--space-3);
-        padding-bottom: var(--space-2);
-        -webkit-overflow-scrolling: touch;
-
-        &::-webkit-scrollbar {
-          display: none;
-        }
-
-        > * {
-          flex: 0 0 auto;
-          min-width: 160px;
-        }
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--space-2);
       }
 
       .header-content {
-        flex-direction: column;
-        align-items: flex-start !important;
-        gap: var(--space-3);
+        flex-wrap: wrap;
+        gap: var(--space-2);
+      }
+
+      .header-content h4 {
+        width: 100%;
       }
 
       .header-filters {
-        display: flex;
-        flex-wrap: nowrap;
-        overflow-x: auto;
         width: 100%;
-        gap: var(--space-2);
-        padding-bottom: var(--space-1);
-        -webkit-overflow-scrolling: touch;
-
-        &::-webkit-scrollbar {
-          display: none;
-        }
+        justify-content: space-between;
 
         .period-tabs {
-          flex-shrink: 0;
+          flex: 1;
         }
 
         ui-select {
-          flex: 0 0 auto;
-          min-width: 150px !important;
+          width: 120px !important;
+          min-width: 100px !important;
         }
+      }
+
+      .period-tab {
+        padding: 5px 8px;
+        font-size: 0.6875rem;
       }
 
       .list-content {
@@ -521,15 +508,42 @@ import {
       }
 
       .list-item {
-        min-width: 580px;
+        min-width: 480px;
       }
 
       .amount {
-        min-width: 70px;
+        min-width: 65px;
+        font-size: 0.8125rem;
       }
 
       .due-date {
-        min-width: 75px;
+        min-width: 70px;
+        font-size: 0.6875rem;
+      }
+
+      .item-avatar {
+        width: 32px;
+        height: 32px;
+
+        mat-icon {
+          font-size: 16px;
+          width: 16px;
+          height: 16px;
+        }
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats-row {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+
+      .period-tabs {
+        display: none;
+      }
+
+      .header-filters {
+        justify-content: flex-end;
       }
     }
   `]

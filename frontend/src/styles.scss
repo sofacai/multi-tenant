@@ -2728,15 +2728,8 @@ table.mat-mdc-table {
   }
 
   .page-header {
-    flex-direction: column;
-    align-items: flex-start;
-    padding-right: 50px;
+    padding-right: 0;
     gap: var(--space-3);
-
-    .page-actions {
-      width: 100%;
-      justify-content: flex-start;
-    }
   }
 
   /* Stats grid */
@@ -2752,7 +2745,8 @@ table.mat-mdc-table {
   }
 
   .page-header {
-    padding-right: 40px;
+    flex-direction: column;
+    align-items: flex-start;
 
     .page-title h1 {
       font-size: 1.125rem;
@@ -2761,91 +2755,22 @@ table.mat-mdc-table {
     .page-subtitle {
       font-size: 0.8125rem;
     }
+
+    .page-actions {
+      width: 100%;
+    }
   }
 
-  /* Stats grid - horizontal scroll */
-  .stats-row,
-  .stats-row-3 {
-    display: flex;
-    overflow-x: auto;
+  /* Stats grid - 2x2 */
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
     gap: var(--space-3);
-    padding-bottom: var(--space-2);
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
-
-    > * {
-      flex: 0 0 auto;
-      min-width: 200px;
-      max-width: 280px;
-    }
   }
 
-  /* Card header with filters - horizontal scroll */
-  .header-content {
-    flex-direction: column;
-    align-items: flex-start !important;
-    gap: var(--space-3);
-
-    h4 {
-      margin: 0;
-    }
-  }
-
-  /* Header filters - horizontal scroll */
-  .header-filters {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    width: calc(100% + var(--space-4));
-    margin-left: calc(var(--space-4) * -0.5);
-    margin-right: calc(var(--space-4) * -0.5);
-    padding: 0 var(--space-2);
-    gap: var(--space-2);
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
-
-    > * {
-      flex: 0 0 auto;
-    }
-
-    ui-search-input,
-    ui-select {
-      min-width: 160px !important;
-    }
-
-    .period-tabs {
-      flex-shrink: 0;
-    }
-  }
-
-  /* List container - horizontal scroll */
+  /* List container - horizontal scroll for rows */
   .list-content {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-  }
-
-  /* List items - keep horizontal, use scroll */
-  .list-item {
-    min-width: 600px;
-    padding: var(--space-3) var(--space-4);
-  }
-
-  .item-main {
-    flex: 1;
-    min-width: 180px;
-  }
-
-  .item-meta {
-    flex-shrink: 0;
-    gap: var(--space-2);
   }
 
   /* Detail grids */
@@ -2860,41 +2785,32 @@ table.mat-mdc-table {
   /* Form rows */
   .form-row {
     flex-direction: column;
-    gap: 0;
+    gap: var(--space-4);
   }
 
-  /* Action rows */
-  .action-row {
-    flex-direction: column;
-    align-items: stretch;
-
-    .form-group {
-      min-width: 0;
-    }
-  }
-
-  /* Stat cards - smaller on mobile */
+  /* Stat cards - compact on mobile */
   .stat-card {
     padding: var(--space-3);
     min-height: auto;
+    gap: var(--space-3);
 
     .stat-icon {
-      width: 40px;
-      height: 40px;
+      width: 36px;
+      height: 36px;
 
       mat-icon {
-        font-size: 20px;
-        width: 20px;
-        height: 20px;
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
       }
     }
 
     .stat-content .stat-value {
-      font-size: 1.125rem;
+      font-size: 1rem;
     }
 
     .stat-content .stat-label {
-      font-size: 0.75rem;
+      font-size: 0.6875rem;
     }
   }
 
@@ -2918,26 +2834,14 @@ table.mat-mdc-table {
     flex-wrap: wrap;
 
     h1 {
-      order: 2;
-      width: 100%;
-      margin-top: var(--space-2);
+      font-size: 1.125rem;
     }
   }
 
   /* Price tags in lists */
   .price-tag {
-    font-size: 0.875rem;
-    min-width: 70px;
-  }
-
-  /* Amount in invoices */
-  .amount {
-    min-width: 70px !important;
-  }
-
-  /* Due date */
-  .due-date {
-    min-width: 80px !important;
+    font-size: 0.8125rem;
+    min-width: 60px;
   }
 }
 
@@ -2947,44 +2851,12 @@ table.mat-mdc-table {
     padding: var(--space-2);
   }
 
-  .page-header {
-    padding-right: 36px;
-  }
-
-  /* Stats - single scroll */
-  .stats-row > *,
-  .stats-row-3 > * {
-    min-width: 180px;
-  }
-
-  /* List items - narrower minimum */
-  .list-item {
-    min-width: 520px;
+  .stats-row {
+    gap: var(--space-2);
   }
 
   /* Modal form */
   .modal-form .form-row {
     flex-direction: column;
-  }
-}
-
-/* ==========================================
-   SCROLLBAR STYLES FOR MOBILE SCROLL AREAS
-   ========================================== */
-.list-content,
-.header-filters,
-.stats-row,
-.stats-row-3 {
-  &::-webkit-scrollbar {
-    height: 4px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: var(--border-color);
-    border-radius: 2px;
   }
 }

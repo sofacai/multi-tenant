@@ -383,28 +383,29 @@ import {
     /* Mobile Responsive */
     @media (max-width: 768px) {
       .header-content {
-        flex-direction: column;
-        align-items: flex-start !important;
-        gap: var(--space-3);
+        flex-wrap: wrap;
+        gap: var(--space-2);
+      }
+
+      .header-content h4 {
+        flex: 1;
+        min-width: 100px;
       }
 
       .header-filters {
         display: flex;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        width: 100%;
         gap: var(--space-2);
-        padding-bottom: var(--space-1);
-        -webkit-overflow-scrolling: touch;
+        flex: 1;
+        justify-content: flex-end;
 
-        &::-webkit-scrollbar {
-          display: none;
+        ui-search-input {
+          width: 120px !important;
+          min-width: 100px !important;
         }
 
-        ui-search-input,
         ui-select {
-          flex: 0 0 auto;
-          min-width: 150px !important;
+          width: 130px !important;
+          min-width: 100px !important;
         }
       }
 
@@ -414,11 +415,33 @@ import {
       }
 
       .list-item {
-        min-width: 500px;
+        min-width: 460px;
+      }
+
+      .item-date {
+        display: none;
       }
 
       .form-row {
         grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .header-content {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .header-filters {
+        justify-content: space-between;
+
+        ui-search-input,
+        ui-select {
+          flex: 1;
+          width: auto !important;
+          min-width: 0 !important;
+        }
       }
     }
   `]

@@ -36,15 +36,27 @@ interface NavGroup {
   ],
   template: `
     <div class="layout" [class.collapsed]="collapsed()" [class.sidebar-open]="sidebarOpen()">
+      <!-- Mobile Header Bar -->
+      <div class="mobile-header">
+        <button class="mobile-menu-btn" (click)="toggleSidebar()">
+          <mat-icon>menu</mat-icon>
+        </button>
+        <div class="mobile-brand">
+          <mat-icon>hexagon</mat-icon>
+          <span>{{ tenantName }}</span>
+        </div>
+        <button class="mobile-notif-btn" (click)="goNotifications()">
+          @if (unreadCount > 0) {
+            <span class="mobile-notif-dot"></span>
+          }
+          <mat-icon>notifications</mat-icon>
+        </button>
+      </div>
+
       <!-- Mobile Backdrop -->
       @if (sidebarOpen()) {
         <div class="mobile-backdrop" (click)="closeSidebar()"></div>
       }
-
-      <!-- Mobile Menu Button -->
-      <button class="mobile-menu-btn" (click)="toggleSidebar()">
-        <mat-icon>menu</mat-icon>
-      </button>
 
       <!-- Sidebar -->
       <aside class="sidebar">
@@ -681,25 +693,36 @@ interface NavGroup {
       }
     }
 
-    /* ===== MOBILE MENU BUTTON ===== */
-    .mobile-menu-btn {
+    /* ===== MOBILE HEADER ===== */
+    .mobile-header {
       display: none;
       position: fixed;
-      top: var(--space-4);
-      left: var(--space-4);
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-light);
       z-index: 99;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-3);
+    }
+
+    .mobile-menu-btn,
+    .mobile-notif-btn {
       width: 40px;
       height: 40px;
       border: none;
-      background: var(--bg-card);
+      background: transparent;
       border-radius: var(--radius-md);
       color: var(--text-dark);
       cursor: pointer;
+      display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: var(--shadow-md);
-      border: 1px solid var(--border-color);
       transition: var(--transition);
+      position: relative;
 
       mat-icon {
         font-size: 24px;
@@ -712,13 +735,47 @@ interface NavGroup {
       }
     }
 
+    .mobile-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+
+      mat-icon {
+        font-size: 24px;
+        width: 24px;
+        height: 24px;
+        color: var(--primary);
+      }
+
+      span {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        max-width: 150px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
+    .mobile-notif-dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 8px;
+      height: 8px;
+      background: var(--danger);
+      border-radius: 50%;
+      border: 2px solid var(--bg-card);
+    }
+
     /* Mobile Backdrop */
     .mobile-backdrop {
       display: none;
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.5);
-      z-index: 99;
+      z-index: 150;
       animation: fadeIn 0.2s ease;
     }
 
@@ -738,7 +795,7 @@ interface NavGroup {
 
     /* ===== RESPONSIVE ===== */
     @media (max-width: 1024px) {
-      .mobile-menu-btn {
+      .mobile-header {
         display: flex;
       }
 
@@ -770,16 +827,10 @@ interface NavGroup {
 
       .content {
         padding: var(--space-4);
-        padding-top: calc(var(--space-4) + 56px); /* Space for mobile menu button */
+        padding-top: calc(56px + var(--space-4));
       }
 
       .content-header-actions {
-        top: calc(var(--space-4) + 56px);
-        right: var(--space-4);
-      }
-
-      /* Hide mobile menu button when sidebar is open */
-      .layout.sidebar-open .mobile-menu-btn {
         display: none;
       }
     }
@@ -787,12 +838,7 @@ interface NavGroup {
     @media (max-width: 768px) {
       .content {
         padding: var(--space-3);
-        padding-top: calc(var(--space-3) + 56px);
-      }
-
-      .content-header-actions {
-        top: calc(var(--space-3) + 56px);
-        right: var(--space-3);
+        padding-top: calc(56px + var(--space-3));
       }
     }
 
