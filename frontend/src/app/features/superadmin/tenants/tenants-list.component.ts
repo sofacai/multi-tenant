@@ -379,6 +379,48 @@ import {
       gap: var(--space-3);
       justify-content: flex-end;
     }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: var(--space-3);
+      }
+
+      .header-filters {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        width: 100%;
+        gap: var(--space-2);
+        padding-bottom: var(--space-1);
+        -webkit-overflow-scrolling: touch;
+
+        &::-webkit-scrollbar {
+          display: none;
+        }
+
+        ui-search-input,
+        ui-select {
+          flex: 0 0 auto;
+          min-width: 150px !important;
+        }
+      }
+
+      .list-content {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .list-item {
+        min-width: 500px;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
   `]
 })
 export class TenantsListComponent implements OnInit {

@@ -2763,65 +2763,98 @@ table.mat-mdc-table {
     }
   }
 
-  /* Stats grid */
+  /* Stats grid - horizontal scroll */
   .stats-row,
   .stats-row-3 {
-    grid-template-columns: 1fr;
+    display: flex;
+    overflow-x: auto;
     gap: var(--space-3);
-  }
+    padding-bottom: var(--space-2);
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
 
-  /* Card filters - stack vertically */
-  .card-filters,
-  .filters {
-    flex-direction: column;
-    gap: var(--space-3) !important;
+    &::-webkit-scrollbar {
+      display: none;
+    }
 
-    .mat-mdc-form-field,
-    .search-box,
-    .filter-select,
-    ui-select,
-    ui-search-input {
-      width: 100% !important;
-      min-width: 0 !important;
+    > * {
+      flex: 0 0 auto;
+      min-width: 200px;
+      max-width: 280px;
     }
   }
 
-  /* List items - stack on mobile */
-  .list-item {
+  /* Card header with filters - horizontal scroll */
+  .header-content {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: flex-start !important;
     gap: var(--space-3);
-    padding: var(--space-4);
+
+    h4 {
+      margin: 0;
+    }
+  }
+
+  /* Header filters - horizontal scroll */
+  .header-filters {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: calc(100% + var(--space-4));
+    margin-left: calc(var(--space-4) * -0.5);
+    margin-right: calc(var(--space-4) * -0.5);
+    padding: 0 var(--space-2);
+    gap: var(--space-2);
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    > * {
+      flex: 0 0 auto;
+    }
+
+    ui-search-input,
+    ui-select {
+      min-width: 160px !important;
+    }
+
+    .period-tabs {
+      flex-shrink: 0;
+    }
+  }
+
+  /* List container - horizontal scroll */
+  .list-content {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* List items - keep horizontal, use scroll */
+  .list-item {
+    min-width: 600px;
+    padding: var(--space-3) var(--space-4);
   }
 
   .item-main {
-    width: 100%;
+    flex: 1;
+    min-width: 180px;
   }
 
   .item-meta {
-    width: 100%;
-    justify-content: flex-start;
-    flex-wrap: wrap;
-  }
-
-  /* Header filters */
-  .header-filters {
-    flex-direction: column;
-    width: 100%;
-
-    .search-box {
-      width: 100%;
-
-      input {
-        width: 100%;
-      }
-    }
+    flex-shrink: 0;
+    gap: var(--space-2);
   }
 
   /* Detail grids */
-  .detail-grid,
-  .info-grid {
+  .detail-grid {
     grid-template-columns: 1fr;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr 1fr;
   }
 
   /* Form rows */
@@ -2840,13 +2873,28 @@ table.mat-mdc-table {
     }
   }
 
-  /* Stat cards */
+  /* Stat cards - smaller on mobile */
   .stat-card {
-    padding: var(--space-4);
+    padding: var(--space-3);
     min-height: auto;
 
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+    }
+
     .stat-content .stat-value {
-      font-size: 1.25rem;
+      font-size: 1.125rem;
+    }
+
+    .stat-content .stat-label {
+      font-size: 0.75rem;
     }
   }
 
@@ -2879,7 +2927,17 @@ table.mat-mdc-table {
   /* Price tags in lists */
   .price-tag {
     font-size: 0.875rem;
-    min-width: auto;
+    min-width: 70px;
+  }
+
+  /* Amount in invoices */
+  .amount {
+    min-width: 70px !important;
+  }
+
+  /* Due date */
+  .due-date {
+    min-width: 80px !important;
   }
 }
 
@@ -2893,29 +2951,40 @@ table.mat-mdc-table {
     padding-right: 36px;
   }
 
-  /* Badges - wrap if needed */
-  .item-badges {
-    flex-wrap: wrap;
+  /* Stats - single scroll */
+  .stats-row > *,
+  .stats-row-3 > * {
+    min-width: 180px;
   }
 
-  /* Card content padding */
-  .card-filters,
-  .filters {
-    padding: var(--space-3) !important;
-  }
-
+  /* List items - narrower minimum */
   .list-item {
-    padding: var(--space-3);
-  }
-
-  /* Input groups */
-  .input-group {
-    min-width: 0;
-    width: 100%;
+    min-width: 520px;
   }
 
   /* Modal form */
   .modal-form .form-row {
     flex-direction: column;
+  }
+}
+
+/* ==========================================
+   SCROLLBAR STYLES FOR MOBILE SCROLL AREAS
+   ========================================== */
+.list-content,
+.header-filters,
+.stats-row,
+.stats-row-3 {
+  &::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 2px;
   }
 }

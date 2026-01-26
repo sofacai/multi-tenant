@@ -397,6 +397,22 @@ import {
       gap: var(--space-3);
       justify-content: flex-end;
     }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .list-content {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .list-item {
+        min-width: 480px;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
   `]
 })
 export class PlansListComponent implements OnInit {

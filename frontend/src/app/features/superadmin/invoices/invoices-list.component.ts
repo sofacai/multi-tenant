@@ -466,6 +466,72 @@ import {
       gap: var(--space-3);
       justify-content: flex-end;
     }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .stats-row {
+        display: flex;
+        overflow-x: auto;
+        gap: var(--space-3);
+        padding-bottom: var(--space-2);
+        -webkit-overflow-scrolling: touch;
+
+        &::-webkit-scrollbar {
+          display: none;
+        }
+
+        > * {
+          flex: 0 0 auto;
+          min-width: 160px;
+        }
+      }
+
+      .header-content {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: var(--space-3);
+      }
+
+      .header-filters {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        width: 100%;
+        gap: var(--space-2);
+        padding-bottom: var(--space-1);
+        -webkit-overflow-scrolling: touch;
+
+        &::-webkit-scrollbar {
+          display: none;
+        }
+
+        .period-tabs {
+          flex-shrink: 0;
+        }
+
+        ui-select {
+          flex: 0 0 auto;
+          min-width: 150px !important;
+        }
+      }
+
+      .list-content {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .list-item {
+        min-width: 580px;
+      }
+
+      .amount {
+        min-width: 70px;
+      }
+
+      .due-date {
+        min-width: 75px;
+      }
+    }
   `]
 })
 export class InvoicesListComponent implements OnInit {

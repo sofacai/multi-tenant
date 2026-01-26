@@ -318,6 +318,28 @@ import {
       gap: var(--space-3);
       justify-content: flex-end;
     }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: var(--space-3);
+
+        ui-search-input {
+          width: 100%;
+        }
+      }
+
+      .table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .table {
+        min-width: 500px;
+      }
+    }
   `]
 })
 export class UsersListComponent implements OnInit {
