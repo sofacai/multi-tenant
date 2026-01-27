@@ -309,6 +309,8 @@ import {
       padding: var(--space-3) var(--space-4);
       border-bottom: 1px solid var(--border-light);
       transition: all 0.15s ease;
+      flex-wrap: nowrap;
+      gap: var(--space-4);
     }
 
     .list-item:hover {
@@ -327,6 +329,8 @@ import {
       display: flex;
       align-items: center;
       gap: var(--space-3);
+      flex: 1;
+      min-width: 0;
     }
 
     .item-avatar {
@@ -363,6 +367,7 @@ import {
 
     .item-info {
       min-width: 0;
+      flex: 1;
     }
 
     .item-title {
@@ -370,18 +375,25 @@ import {
       font-size: 0.875rem;
       font-weight: 500;
       color: var(--text-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .item-sub {
       display: block;
       font-size: 0.75rem;
       color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .item-meta {
       display: flex;
       align-items: center;
       gap: var(--space-4);
+      flex-shrink: 0;
     }
 
     .amount {
@@ -502,23 +514,17 @@ import {
         font-size: 0.6875rem;
       }
 
-      .list-content {
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-      }
-
-      .list-item {
-        min-width: 480px;
+      .item-meta {
+        gap: var(--space-2);
       }
 
       .amount {
-        min-width: 65px;
+        min-width: 60px;
         font-size: 0.8125rem;
       }
 
       .due-date {
-        min-width: 70px;
-        font-size: 0.6875rem;
+        display: none;
       }
 
       .item-avatar {
@@ -530,6 +536,16 @@ import {
           width: 16px;
           height: 16px;
         }
+      }
+
+      .item-title {
+        font-size: 0.8125rem;
+        max-width: 120px;
+      }
+
+      .item-sub {
+        font-size: 0.6875rem;
+        max-width: 120px;
       }
     }
 
@@ -544,6 +560,23 @@ import {
 
       .header-filters {
         justify-content: flex-end;
+      }
+
+      .item-main {
+        gap: var(--space-2);
+      }
+
+      .item-title {
+        max-width: 100px;
+      }
+
+      .item-sub {
+        max-width: 100px;
+      }
+
+      .amount {
+        min-width: 55px;
+        font-size: 0.75rem;
       }
     }
   `]

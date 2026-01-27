@@ -240,6 +240,8 @@ import {
       padding: var(--space-3) var(--space-4);
       border-bottom: 1px solid var(--border-light);
       transition: all 0.15s ease;
+      flex-wrap: nowrap;
+      gap: var(--space-4);
     }
 
     .list-item:hover {
@@ -254,6 +256,8 @@ import {
       display: flex;
       align-items: center;
       gap: var(--space-3);
+      flex: 1;
+      min-width: 0;
     }
 
     .item-avatar {
@@ -279,6 +283,7 @@ import {
 
     .item-info {
       min-width: 0;
+      flex: 1;
     }
 
     .item-title {
@@ -287,6 +292,9 @@ import {
       font-weight: 600;
       color: var(--text-dark);
       text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .item-title.clickable {
@@ -302,12 +310,16 @@ import {
       display: block;
       font-size: 0.75rem;
       color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .item-meta {
       display: flex;
       align-items: center;
       gap: var(--space-3);
+      flex-shrink: 0;
     }
 
     .price-tag {
@@ -400,17 +412,61 @@ import {
 
     /* Mobile Responsive */
     @media (max-width: 768px) {
-      .list-content {
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-      }
-
-      .list-item {
-        min-width: 480px;
-      }
-
       .form-row {
         grid-template-columns: 1fr;
+      }
+
+      .item-avatar {
+        width: 32px;
+        height: 32px;
+
+        mat-icon {
+          font-size: 16px;
+          width: 16px;
+          height: 16px;
+        }
+      }
+
+      .item-title {
+        font-size: 0.8125rem;
+        max-width: 100px;
+      }
+
+      .item-sub {
+        font-size: 0.6875rem;
+        max-width: 100px;
+      }
+
+      .item-meta {
+        gap: var(--space-2);
+      }
+
+      .price-tag {
+        font-size: 0.875rem;
+        min-width: 60px;
+
+        small {
+          font-size: 0.625rem;
+        }
+      }
+    }
+
+    @media (max-width: 480px) {
+      .item-main {
+        gap: var(--space-2);
+      }
+
+      .item-title {
+        max-width: 80px;
+      }
+
+      .item-sub {
+        display: none;
+      }
+
+      .price-tag {
+        font-size: 0.8125rem;
+        min-width: 55px;
       }
     }
   `]

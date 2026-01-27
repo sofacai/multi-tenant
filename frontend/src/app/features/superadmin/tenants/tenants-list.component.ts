@@ -248,6 +248,8 @@ import {
       padding: var(--space-3) var(--space-4);
       border-bottom: 1px solid var(--border-light);
       transition: all 0.15s ease;
+      flex-wrap: nowrap;
+      gap: var(--space-4);
     }
 
     .list-item:hover {
@@ -262,10 +264,13 @@ import {
       display: flex;
       align-items: center;
       gap: var(--space-3);
+      flex: 1;
+      min-width: 0;
     }
 
     .item-info {
       min-width: 0;
+      flex: 1;
     }
 
     .item-title {
@@ -274,6 +279,9 @@ import {
       font-weight: 500;
       color: var(--text-dark);
       text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .item-title.clickable {
@@ -289,17 +297,22 @@ import {
       display: block;
       font-size: 0.75rem;
       color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .item-meta {
       display: flex;
       align-items: center;
       gap: var(--space-3);
+      flex-shrink: 0;
     }
 
     .item-date {
       font-size: 0.75rem;
       color: var(--text-muted);
+      white-space: nowrap;
     }
 
     .modal-form {
@@ -409,21 +422,26 @@ import {
         }
       }
 
-      .list-content {
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-      }
-
-      .list-item {
-        min-width: 460px;
-      }
-
       .item-date {
         display: none;
       }
 
       .form-row {
         grid-template-columns: 1fr;
+      }
+
+      .item-title {
+        font-size: 0.8125rem;
+        max-width: 120px;
+      }
+
+      .item-sub {
+        font-size: 0.6875rem;
+        max-width: 120px;
+      }
+
+      .item-meta {
+        gap: var(--space-2);
       }
     }
 
@@ -442,6 +460,18 @@ import {
           width: auto !important;
           min-width: 0 !important;
         }
+      }
+
+      .item-main {
+        gap: var(--space-2);
+      }
+
+      .item-title {
+        max-width: 100px;
+      }
+
+      .item-sub {
+        max-width: 100px;
       }
     }
   `]

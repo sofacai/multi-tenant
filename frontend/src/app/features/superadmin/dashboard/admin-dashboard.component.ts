@@ -292,6 +292,8 @@ import {
       padding: var(--space-3) var(--space-4);
       border-bottom: 1px solid var(--border-light);
       transition: all 0.15s ease;
+      flex-wrap: nowrap;
+      gap: var(--space-3);
     }
 
     .list-item:hover {
@@ -306,6 +308,8 @@ import {
       display: flex;
       align-items: center;
       gap: var(--space-3);
+      flex: 1;
+      min-width: 0;
     }
 
     .item-dot {
@@ -317,6 +321,7 @@ import {
 
     .item-info {
       min-width: 0;
+      flex: 1;
     }
 
     .item-title {
@@ -325,12 +330,18 @@ import {
       font-weight: 500;
       color: var(--text-dark);
       line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .item-sub {
       display: block;
       font-size: 0.6875rem;
       color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .item-badges {
@@ -344,6 +355,7 @@ import {
       font-weight: 600;
       color: var(--success);
       flex-shrink: 0;
+      white-space: nowrap;
     }
 
     @media (max-width: 1400px) {
@@ -377,6 +389,11 @@ import {
 
       .list-item {
         padding: var(--space-2) var(--space-3);
+        gap: var(--space-2);
+      }
+
+      .item-main {
+        gap: var(--space-2);
       }
 
       .item-badges {
@@ -387,10 +404,16 @@ import {
 
       .item-title {
         font-size: 0.75rem;
+        max-width: 100px;
       }
 
       .item-sub {
         font-size: 0.625rem;
+        max-width: 100px;
+      }
+
+      .item-value {
+        font-size: 0.8125rem;
       }
 
       .chart-container {
@@ -401,6 +424,14 @@ import {
     @media (max-width: 480px) {
       .stats-row {
         gap: var(--space-2);
+      }
+
+      .item-title {
+        max-width: 80px;
+      }
+
+      .item-sub {
+        max-width: 80px;
       }
     }
   `]
