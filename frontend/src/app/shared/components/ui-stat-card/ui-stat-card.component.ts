@@ -122,6 +122,7 @@ import { MatIconModule } from '@angular/material/icon';
     .stat-trend {
       display: inline-flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 2px;
       font-size: 0.75rem;
       font-weight: 600;
@@ -182,14 +183,20 @@ import { MatIconModule } from '@angular/material/icon';
       }
 
       .stat-trend {
-        font-size: 0.625rem;
+        font-size: 0.5625rem;
         margin-top: 4px;
+        gap: 1px;
       }
 
       .stat-trend mat-icon {
-        font-size: 12px;
-        width: 12px;
-        height: 12px;
+        font-size: 10px;
+        width: 10px;
+        height: 10px;
+      }
+
+      .trend-text {
+        margin-left: 2px;
+        font-size: 0.5rem;
       }
     }
 
@@ -216,6 +223,17 @@ import { MatIconModule } from '@angular/material/icon';
 
       .stat-value {
         font-size: 1rem;
+      }
+
+      .stat-trend {
+        font-size: 0.5rem;
+      }
+
+      .trend-text {
+        display: block;
+        width: 100%;
+        margin-left: 0;
+        margin-top: 2px;
       }
     }
   `]

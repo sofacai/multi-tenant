@@ -160,6 +160,10 @@ import { MatIconModule } from '@angular/material/icon';
         }
       }
 
+      .pagination-btn:disabled {
+        display: none;
+      }
+
       .pagination-page {
         font-size: 0.75rem;
       }
