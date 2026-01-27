@@ -25,7 +25,7 @@ import { UiSelectComponent, SelectOption } from '../../../shared/components';
               {{ getStatusLabel(tenant?.status) }}
             </span>
           </div>
-          <p class="page-subtitle">Detalle y configuracion del tenant</p>
+          <p class="page-subtitle">Detalle y configuracion de la veterinaria</p>
         </div>
       </div>
 
@@ -82,7 +82,7 @@ import { UiSelectComponent, SelectOption } from '../../../shared/components';
             <!-- Admin Section -->
             <div class="detail-section">
               <div class="detail-section-header">
-                <h3>Administrador del Tenant</h3>
+                <h3>Administrador de la Veterinaria</h3>
               </div>
               <div class="detail-section-content">
                 @if (tenant.admin) {
@@ -150,7 +150,7 @@ import { UiSelectComponent, SelectOption } from '../../../shared/components';
                 } @else {
                   <div class="empty-state" style="min-height: 100px;">
                     <mat-icon>person_off</mat-icon>
-                    <span>Este tenant no tiene administrador</span>
+                    <span>Esta veterinaria no tiene administrador</span>
                   </div>
 
                   <div class="action-section" style="margin-top: var(--space-4);">
@@ -390,7 +390,7 @@ export class TenantDetailComponent implements OnInit {
       },
       error: () => {
         this.loading = false;
-        this.showToast('Error al cargar el tenant', true);
+        this.showToast('Error al cargar la veterinaria', true);
       }
     });
   }
@@ -544,7 +544,7 @@ export class TenantDetailComponent implements OnInit {
   }
 
   goBack(): void {
-    this.router.navigate(['/spradmin/tenants']);
+    this.router.navigate(['/spradmin/veterinarias']);
   }
 
   getStatusLabel(status: TenantStatus | undefined): string {

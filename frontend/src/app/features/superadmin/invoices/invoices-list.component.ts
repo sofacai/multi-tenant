@@ -46,7 +46,7 @@ import {
       <div class="page-header">
         <div class="page-title">
           <h1>Facturacion</h1>
-          <p class="page-subtitle">Gestiona la facturacion de los tenants</p>
+          <p class="page-subtitle">Gestiona la facturacion de las veterinarias</p>
         </div>
         <div class="page-actions">
           <ui-button
@@ -169,7 +169,7 @@ import {
       @if (selectedInvoice) {
         <div class="modal-form">
           <div class="invoice-summary">
-            <p><strong>Tenant:</strong> {{ selectedInvoice.tenantName }}</p>
+            <p><strong>Veterinaria:</strong> {{ selectedInvoice.tenantName }}</p>
             <p><strong>Factura:</strong> {{ selectedInvoice.invoiceNumber }}</p>
             <p><strong>Monto:</strong> {{ selectedInvoice.amount | currencyAr }}</p>
           </div>
@@ -208,7 +208,7 @@ import {
       @if (selectedInvoice) {
         <div class="modal-form">
           <div class="invoice-summary">
-            <p><strong>Tenant:</strong> {{ selectedInvoice.tenantName }}</p>
+            <p><strong>Veterinaria:</strong> {{ selectedInvoice.tenantName }}</p>
             <p><strong>Factura:</strong> {{ selectedInvoice.invoiceNumber }}</p>
             <p><strong>Monto:</strong> {{ selectedInvoice.amount | currencyAr }}</p>
             <p><strong>Vencimiento:</strong> {{ selectedInvoice.dueDate | date:'dd/MM/yyyy' }}</p>
@@ -740,7 +740,7 @@ export class InvoicesListComponent implements OnInit {
       );
     }
 
-    items.push({ label: 'Ver Tenant', icon: 'store', value: 'viewTenant' });
+    items.push({ label: 'Ver Veterinaria', icon: 'store', value: 'viewTenant' });
 
     return items;
   }
@@ -754,7 +754,7 @@ export class InvoicesListComponent implements OnInit {
         this.openReminderModal(invoice);
         break;
       case 'viewTenant':
-        this.router.navigate(['/spradmin/tenants', invoice.tenantId]);
+        this.router.navigate(['/spradmin/veterinarias', invoice.tenantId]);
         break;
     }
   }

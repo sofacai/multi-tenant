@@ -34,14 +34,14 @@ import { AuthService } from '../../../core/services';
             <div class="logo-icon">
               <mat-icon>admin_panel_settings</mat-icon>
             </div>
-            <span class="logo-text">SaaS Factory</span>
+            <span class="logo-text">UniVet</span>
           </div>
           <h1>Panel de Administracion</h1>
-          <p>Acceso exclusivo para administradores de la plataforma. Gestiona tenants, planes y facturacion.</p>
+          <p>Acceso exclusivo para administradores de la plataforma. Gestiona veterinarias, planes y facturacion.</p>
           <div class="features">
             <div class="feature">
               <mat-icon>check_circle</mat-icon>
-              <span>Gestion de tenants</span>
+              <span>Gestion de veterinarias</span>
             </div>
             <div class="feature">
               <mat-icon>check_circle</mat-icon>
@@ -54,7 +54,7 @@ import { AuthService } from '../../../core/services';
           </div>
         </div>
         <div class="branding-footer">
-          <p>&copy; 2025 SaaS Factory. Todos los derechos reservados.</p>
+          <p>&copy; 2025 UniVet. Todos los derechos reservados.</p>
         </div>
       </div>
 
@@ -75,7 +75,7 @@ import { AuthService } from '../../../core/services';
               <label class="form-label">Email</label>
               <div class="input-wrapper">
                 <mat-icon class="input-icon">email</mat-icon>
-                <input type="email" class="form-control" formControlName="email" placeholder="admin&#64;saasfactory.com">
+                <input type="email" class="form-control" formControlName="email" placeholder="admin&#64;univet.com">
               </div>
               @if (form.get('email')?.hasError('required') && form.get('email')?.touched) {
                 <span class="error-text">El email es requerido</span>
@@ -114,7 +114,7 @@ import { AuthService } from '../../../core/services';
               <span>Credenciales de prueba</span>
             </div>
             <div class="demo-item">
-              superadmin&#64;saasfactory.com / SuperAdmin123!
+              superadmin&#64;univet.com / SuperAdmin123!
             </div>
           </div>
         </div>

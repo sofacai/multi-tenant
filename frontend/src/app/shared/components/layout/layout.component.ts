@@ -855,7 +855,7 @@ export class LayoutComponent implements OnInit {
   sidebarOpen = signal(false);
   unreadCount = 0;
   slug = '';
-  tenantName = 'SaaS Factory';
+  tenantName = 'UniVet';
   notifications: Notification[] = [];
   loadingNotif = false;
   navGroups: NavGroup[] = [];
@@ -895,7 +895,7 @@ export class LayoutComponent implements OnInit {
         {
           title: 'Gestion',
           items: [
-            { icon: 'apartment', label: 'Tenants', route: '/spradmin/tenants' },
+            { icon: 'pets', label: 'Veterinarias', route: '/spradmin/veterinarias' },
             { icon: 'payments', label: 'Planes', route: '/spradmin/plans' },
             { icon: 'receipt_long', label: 'Facturacion', route: '/spradmin/invoices' }
           ]

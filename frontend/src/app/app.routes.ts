@@ -25,11 +25,11 @@ export const routes: Routes = [
             loadComponent: () => import('./features/superadmin/dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent)
           },
           {
-            path: 'tenants',
+            path: 'veterinarias',
             loadComponent: () => import('./features/superadmin/tenants/tenants-list.component').then(m => m.TenantsListComponent)
           },
           {
-            path: 'tenants/:id',
+            path: 'veterinarias/:id',
             loadComponent: () => import('./features/superadmin/tenants/tenant-detail.component').then(m => m.TenantDetailComponent)
           },
           {

@@ -41,16 +41,16 @@ declare const google: any;
         <div class="branding-content">
           <div class="logo">
             <div class="logo-icon">
-              <mat-icon>rocket_launch</mat-icon>
+              <mat-icon>pets</mat-icon>
             </div>
-            <span class="logo-text">SaaS Factory</span>
+            <span class="logo-text">UniVet</span>
           </div>
-          <h1>Gestiona tu negocio de forma inteligente</h1>
-          <p>Plataforma multi-tenant para administrar clientes, usuarios y facturacion en un solo lugar.</p>
+          <h1>Gestiona tu veterinaria de forma inteligente</h1>
+          <p>Plataforma para administrar tu clinica veterinaria, pacientes y facturacion en un solo lugar.</p>
           <div class="features">
             <div class="feature">
               <mat-icon>check_circle</mat-icon>
-              <span>Multi-tenant seguro</span>
+              <span>Gestion de pacientes</span>
             </div>
             <div class="feature">
               <mat-icon>check_circle</mat-icon>
@@ -63,7 +63,7 @@ declare const google: any;
           </div>
         </div>
         <div class="branding-footer">
-          <p>&copy; 2025 SaaS Factory. Todos los derechos reservados.</p>
+          <p>&copy; 2025 UniVet. Todos los derechos reservados.</p>
         </div>
       </div>
 
@@ -84,13 +84,13 @@ declare const google: any;
 
             @if (!form.get('isSuperAdmin')?.value) {
               <div class="form-group">
-                <label class="form-label">Tenant</label>
+                <label class="form-label">Veterinaria</label>
                 <div class="input-wrapper">
-                  <mat-icon class="input-icon">business</mat-icon>
+                  <mat-icon class="input-icon">pets</mat-icon>
                   <input type="text" class="form-control" formControlName="slug" placeholder="ej: demo">
                 </div>
                 @if (form.get('slug')?.hasError('required') && form.get('slug')?.touched) {
-                  <span class="error-text">El tenant es requerido</span>
+                  <span class="error-text">La veterinaria es requerida</span>
                 }
               </div>
 
@@ -148,10 +148,10 @@ declare const google: any;
               <span>Credenciales de prueba</span>
             </div>
             <div class="demo-item">
-              <strong>SuperAdmin:</strong> superadmin&#64;saasfactory.com / SuperAdmin123!
+              <strong>SuperAdmin:</strong> superadmin&#64;univet.com / SuperAdmin123!
             </div>
             <div class="demo-item">
-              <strong>Admin Tenant:</strong> admin&#64;demo.com / Admin123! (slug: demo)
+              <strong>Admin Veterinaria:</strong> admin&#64;demo.com / Admin123! (slug: demo)
             </div>
           </div>
         </div>
@@ -652,7 +652,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
     this.ngZone.run(() => {
       const slug = this.form.get('slug')?.value;
       if (!slug) {
-        this.snackBar.open('Ingresa el tenant (slug) antes de usar Google', 'Cerrar', { duration: 3000 });
+        this.snackBar.open('Ingresa la veterinaria antes de usar Google', 'Cerrar', { duration: 3000 });
         return;
       }
 
@@ -683,7 +683,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
 
     // Validate slug if not super admin
     if (!isSuperAdmin && !slug) {
-      this.snackBar.open('El tenant (slug) es requerido', 'Cerrar', { duration: 3000 });
+      this.snackBar.open('La veterinaria es requerida', 'Cerrar', { duration: 3000 });
       return;
     }
 

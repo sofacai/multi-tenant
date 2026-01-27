@@ -33,9 +33,9 @@ import { AuthService } from '../../../core/services';
         <div class="branding-content">
           <div class="logo">
             <div class="logo-icon">
-              <mat-icon>rocket_launch</mat-icon>
+              <mat-icon>pets</mat-icon>
             </div>
-            <span class="logo-text">SaaS Factory</span>
+            <span class="logo-text">UniVet</span>
           </div>
           <h1>Crea una nueva contrasena</h1>
           <p>Elige una contrasena segura que no hayas usado antes para proteger tu cuenta.</p>
@@ -55,7 +55,7 @@ import { AuthService } from '../../../core/services';
           </div>
         </div>
         <div class="branding-footer">
-          <p>&copy; 2025 SaaS Factory. Todos los derechos reservados.</p>
+          <p>&copy; 2025 UniVet. Todos los derechos reservados.</p>
         </div>
       </div>
 
@@ -69,9 +69,9 @@ import { AuthService } from '../../../core/services';
 
           <form [formGroup]="form" (ngSubmit)="onSubmit()">
             <div class="form-group">
-              <label class="form-label">Tenant</label>
+              <label class="form-label">Veterinaria</label>
               <div class="input-wrapper">
-                <mat-icon class="input-icon">business</mat-icon>
+                <mat-icon class="input-icon">pets</mat-icon>
                 <input type="text" class="form-control" formControlName="slug" placeholder="ej: demo">
               </div>
             </div>

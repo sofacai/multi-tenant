@@ -49,19 +49,19 @@ import {
     <div class="page animate-in">
       <div class="page-header">
         <div class="page-title">
-          <h1>Tenants</h1>
-          <p class="page-subtitle">Gestiona los tenants de la plataforma</p>
+          <h1>Veterinarias</h1>
+          <p class="page-subtitle">Gestiona las veterinarias de la plataforma</p>
         </div>
         <div class="page-actions">
           <ui-button variant="outline" icon="add" (clicked)="openCreateModal()">
-            Nuevo Tenant
+            Nueva Veterinaria
           </ui-button>
         </div>
       </div>
 
       <ui-card>
         <div card-header class="header-content">
-          <h4>Lista de Tenants</h4>
+          <h4>Lista de Veterinarias</h4>
           <div class="header-filters">
             <ui-search-input
               [value]="search"
@@ -107,10 +107,10 @@ import {
               </div>
             } @empty {
               <ui-empty-state
-                icon="apartment"
-                title="No hay tenants"
-                description="Crea tu primer tenant para comenzar"
-                actionLabel="Nuevo Tenant"
+                icon="pets"
+                title="No hay veterinarias"
+                description="Crea tu primera veterinaria para comenzar"
+                actionLabel="Nueva Veterinaria"
                 actionIcon="add"
                 (action)="openCreateModal()">
               </ui-empty-state>
@@ -129,10 +129,10 @@ import {
       </ui-card>
     </div>
 
-    <!-- Tenant Form Modal -->
+    <!-- Veterinaria Form Modal -->
     <ui-modal
       [isOpen]="showFormModal"
-      [title]="editingTenant ? 'Editar Tenant' : 'Nuevo Tenant'"
+      [title]="editingTenant ? 'Editar Veterinaria' : 'Nueva Veterinaria'"
       size="md"
       (closed)="closeFormModal()">
       <form [formGroup]="tenantForm" class="modal-form">
@@ -142,7 +142,7 @@ import {
             type="text"
             class="form-input"
             formControlName="name"
-            placeholder="Nombre del negocio">
+            placeholder="Nombre de la veterinaria">
           @if (tenantForm.get('name')?.touched && tenantForm.get('name')?.errors?.['required']) {
             <span class="form-error">El nombre es requerido</span>
           }
@@ -154,8 +154,8 @@ import {
             type="text"
             class="form-input"
             formControlName="slug"
-            placeholder="mi-negocio">
-          <span class="form-hint">Se usa en la URL: /tenant/mi-negocio</span>
+            placeholder="mi-veterinaria">
+          <span class="form-hint">Se usa en la URL: /mi-veterinaria</span>
         </div>
 
         <div class="form-group">
@@ -169,7 +169,7 @@ import {
 
         @if (!editingTenant) {
           <div class="form-divider">
-            <span>Administrador del Tenant</span>
+            <span>Administrador de la Veterinaria</span>
           </div>
 
           <div class="form-group">
@@ -208,7 +208,7 @@ import {
           [loading]="processing"
           [disabled]="!tenantForm.valid"
           (clicked)="saveTenant()">
-          {{ editingTenant ? 'Guardar Cambios' : 'Crear Tenant' }}
+          {{ editingTenant ? 'Guardar Cambios' : 'Crear Veterinaria' }}
         </ui-button>
       </div>
     </ui-modal>
@@ -576,13 +576,13 @@ export class TenantsListComponent implements OnInit {
   }
 
   goToTenant(id: string): void {
-    this.router.navigate(['/spradmin/tenants', id]);
+    this.router.navigate(['/spradmin/veterinarias', id]);
   }
 
   onMenuAction(item: DropdownItem, tenant: Tenant): void {
     switch (item.value) {
       case 'view':
-        this.router.navigate(['/spradmin/tenants', tenant.id]);
+        this.router.navigate(['/spradmin/veterinarias', tenant.id]);
         break;
       case 'edit':
         this.openEditModal(tenant);
@@ -644,7 +644,7 @@ export class TenantsListComponent implements OnInit {
         next: (response) => {
           this.processing = false;
           if (response.success) {
-            this.toastService.success('Tenant actualizado');
+            this.toastService.success('Veterinaria actualizada');
             this.closeFormModal();
             this.loadTenants();
           } else {
@@ -653,7 +653,7 @@ export class TenantsListComponent implements OnInit {
         },
         error: (err) => {
           this.processing = false;
-          this.toastService.error(err.error?.message || 'Error al actualizar tenant');
+          this.toastService.error(err.error?.message || 'Error al actualizar veterinaria');
         }
       });
     } else {
@@ -668,7 +668,7 @@ export class TenantsListComponent implements OnInit {
         next: (response) => {
           this.processing = false;
           if (response.success) {
-            this.toastService.success('Tenant creado');
+            this.toastService.success('Veterinaria creada');
             this.closeFormModal();
             this.loadTenants();
           } else {
@@ -677,7 +677,7 @@ export class TenantsListComponent implements OnInit {
         },
         error: (err) => {
           this.processing = false;
-          this.toastService.error(err.error?.message || 'Error al crear tenant');
+          this.toastService.error(err.error?.message || 'Error al crear veterinaria');
         }
       });
     }

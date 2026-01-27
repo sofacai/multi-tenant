@@ -47,7 +47,7 @@ import {
         <!-- Stats Grid -->
         <div class="stats-row">
           <ui-stat-card
-            label="Total Tenants"
+            label="Total Veterinarias"
             [value]="data.stats.totalTenants"
             icon="apartment"
             color="primary">
@@ -133,8 +133,8 @@ import {
         <div class="tables-row">
           <ui-card>
             <div card-header class="card-header-flex">
-              <h4>Tenants Recientes</h4>
-              <a routerLink="/spradmin/tenants" class="view-link">Ver todos</a>
+              <h4>Veterinarias Recientes</h4>
+              <a routerLink="/spradmin/veterinarias" class="view-link">Ver todas</a>
             </div>
             <div class="list-content" [class.no-padding]="true">
               @for (t of data.recentTenants; track t.id) {
@@ -154,8 +154,8 @@ import {
               } @empty {
                 <ui-empty-state
                   icon="inbox"
-                  title="Sin tenants recientes"
-                  description="No hay tenants registrados recientemente">
+                  title="Sin veterinarias recientes"
+                  description="No hay veterinarias registradas recientemente">
                 </ui-empty-state>
               }
             </div>

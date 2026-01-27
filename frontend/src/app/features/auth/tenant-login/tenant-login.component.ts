@@ -38,12 +38,12 @@ declare const google: any;
         <div class="branding-content">
           <div class="logo">
             <div class="logo-icon">
-              <mat-icon>rocket_launch</mat-icon>
+              <mat-icon>pets</mat-icon>
             </div>
             <span class="logo-text">{{ slug | uppercase }}</span>
           </div>
           <h1>Bienvenido de nuevo</h1>
-          <p>Accede a tu cuenta para gestionar tu negocio y mantener todo bajo control.</p>
+          <p>Accede a tu cuenta para gestionar tu veterinaria y mantener todo bajo control.</p>
           <div class="features">
             <div class="feature">
               <mat-icon>check_circle</mat-icon>
@@ -60,7 +60,7 @@ declare const google: any;
           </div>
         </div>
         <div class="branding-footer">
-          <p>&copy; 2025 SaaS Factory. Todos los derechos reservados.</p>
+          <p>&copy; 2025 UniVet. Todos los derechos reservados.</p>
         </div>
       </div>
 

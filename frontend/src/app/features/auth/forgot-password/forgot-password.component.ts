@@ -33,9 +33,9 @@ import { AuthService } from '../../../core/services';
         <div class="branding-content">
           <div class="logo">
             <div class="logo-icon">
-              <mat-icon>rocket_launch</mat-icon>
+              <mat-icon>pets</mat-icon>
             </div>
-            <span class="logo-text">SaaS Factory</span>
+            <span class="logo-text">UniVet</span>
           </div>
           <h1>Recupera tu acceso</h1>
           <p>No te preocupes, te ayudaremos a restablecer tu contrasena de forma segura.</p>
@@ -55,7 +55,7 @@ import { AuthService } from '../../../core/services';
           </div>
         </div>
         <div class="branding-footer">
-          <p>&copy; 2025 SaaS Factory. Todos los derechos reservados.</p>
+          <p>&copy; 2025 UniVet. Todos los derechos reservados.</p>
         </div>
       </div>
 
@@ -65,18 +65,18 @@ import { AuthService } from '../../../core/services';
           @if (!emailSent) {
             <div class="form-header">
               <h2>Recuperar Contrasena</h2>
-              <p>Ingresa tu tenant y email para recibir instrucciones</p>
+              <p>Ingresa tu veterinaria y email para recibir instrucciones</p>
             </div>
 
             <form [formGroup]="form" (ngSubmit)="onSubmit()">
               <div class="form-group">
-                <label class="form-label">Tenant</label>
+                <label class="form-label">Veterinaria</label>
                 <div class="input-wrapper">
-                  <mat-icon class="input-icon">business</mat-icon>
+                  <mat-icon class="input-icon">pets</mat-icon>
                   <input type="text" class="form-control" formControlName="slug" placeholder="ej: demo">
                 </div>
                 @if (form.get('slug')?.hasError('required') && form.get('slug')?.touched) {
-                  <span class="error-text">El tenant es requerido</span>
+                  <span class="error-text">La veterinaria es requerida</span>
                 }
               </div>
 
