@@ -147,6 +147,77 @@ import { MatIconModule } from '@angular/material/icon';
       font-weight: 400;
       margin-left: 4px;
     }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .stat-card {
+        padding: 12px;
+        gap: 10px;
+        border-radius: 12px;
+      }
+
+      .stat-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+      }
+
+      .stat-icon mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+      }
+
+      .stat-label {
+        font-size: 0.6875rem;
+        margin-bottom: 2px;
+      }
+
+      .stat-value {
+        font-size: 1.125rem;
+      }
+
+      .stat-subtitle {
+        font-size: 0.625rem;
+      }
+
+      .stat-trend {
+        font-size: 0.625rem;
+        margin-top: 4px;
+      }
+
+      .stat-trend mat-icon {
+        font-size: 12px;
+        width: 12px;
+        height: 12px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stat-card {
+        padding: 10px;
+        gap: 8px;
+      }
+
+      .stat-icon {
+        width: 32px;
+        height: 32px;
+      }
+
+      .stat-icon mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+      }
+
+      .stat-label {
+        font-size: 0.625rem;
+      }
+
+      .stat-value {
+        font-size: 1rem;
+      }
+    }
   `]
 })
 export class UiStatCardComponent {

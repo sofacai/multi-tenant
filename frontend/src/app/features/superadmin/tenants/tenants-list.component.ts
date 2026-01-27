@@ -270,7 +270,6 @@ import {
 
     .item-info {
       min-width: 0;
-      flex: 1;
     }
 
     .item-title {
@@ -280,8 +279,6 @@ import {
       color: var(--text-dark);
       text-decoration: none;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .item-title.clickable {
@@ -298,8 +295,6 @@ import {
       font-size: 0.75rem;
       color: var(--text-muted);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .item-meta {
@@ -422,26 +417,17 @@ import {
         }
       }
 
-      .item-date {
-        display: none;
+      .list-content {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .list-item {
+        min-width: 500px;
       }
 
       .form-row {
         grid-template-columns: 1fr;
-      }
-
-      .item-title {
-        font-size: 0.8125rem;
-        max-width: 120px;
-      }
-
-      .item-sub {
-        font-size: 0.6875rem;
-        max-width: 120px;
-      }
-
-      .item-meta {
-        gap: var(--space-2);
       }
     }
 
@@ -460,18 +446,6 @@ import {
           width: auto !important;
           min-width: 0 !important;
         }
-      }
-
-      .item-main {
-        gap: var(--space-2);
-      }
-
-      .item-title {
-        max-width: 100px;
-      }
-
-      .item-sub {
-        max-width: 100px;
       }
     }
   `]

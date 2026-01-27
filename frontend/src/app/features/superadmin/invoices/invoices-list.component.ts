@@ -367,7 +367,6 @@ import {
 
     .item-info {
       min-width: 0;
-      flex: 1;
     }
 
     .item-title {
@@ -376,8 +375,6 @@ import {
       font-weight: 500;
       color: var(--text-dark);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .item-sub {
@@ -385,8 +382,6 @@ import {
       font-size: 0.75rem;
       color: var(--text-muted);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .item-meta {
@@ -514,38 +509,13 @@ import {
         font-size: 0.6875rem;
       }
 
-      .item-meta {
-        gap: var(--space-2);
+      .list-content {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
       }
 
-      .amount {
-        min-width: 60px;
-        font-size: 0.8125rem;
-      }
-
-      .due-date {
-        display: none;
-      }
-
-      .item-avatar {
-        width: 32px;
-        height: 32px;
-
-        mat-icon {
-          font-size: 16px;
-          width: 16px;
-          height: 16px;
-        }
-      }
-
-      .item-title {
-        font-size: 0.8125rem;
-        max-width: 120px;
-      }
-
-      .item-sub {
-        font-size: 0.6875rem;
-        max-width: 120px;
+      .list-item {
+        min-width: 520px;
       }
     }
 
@@ -560,23 +530,6 @@ import {
 
       .header-filters {
         justify-content: flex-end;
-      }
-
-      .item-main {
-        gap: var(--space-2);
-      }
-
-      .item-title {
-        max-width: 100px;
-      }
-
-      .item-sub {
-        max-width: 100px;
-      }
-
-      .amount {
-        min-width: 55px;
-        font-size: 0.75rem;
       }
     }
   `]

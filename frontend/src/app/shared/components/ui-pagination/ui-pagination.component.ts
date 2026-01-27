@@ -135,13 +135,13 @@ import { MatIconModule } from '@angular/material/icon';
     @media (max-width: 768px) {
       .pagination {
         flex-direction: row;
+        justify-content: center;
         gap: var(--space-2);
         padding: var(--space-2) var(--space-3);
       }
 
       .pagination-info {
-        font-size: 0.75rem;
-        white-space: nowrap;
+        display: none;
       }
 
       .pagination-controls {
@@ -166,12 +166,6 @@ import { MatIconModule } from '@angular/material/icon';
 
       .pagination-ellipsis {
         padding: 0 var(--space-1);
-      }
-    }
-
-    @media (max-width: 480px) {
-      .pagination-info {
-        display: none;
       }
     }
   `]

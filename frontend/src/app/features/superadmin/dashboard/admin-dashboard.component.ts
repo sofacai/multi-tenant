@@ -321,7 +321,6 @@ import {
 
     .item-info {
       min-width: 0;
-      flex: 1;
     }
 
     .item-title {
@@ -331,8 +330,6 @@ import {
       color: var(--text-dark);
       line-height: 1.3;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .item-sub {
@@ -340,8 +337,6 @@ import {
       font-size: 0.6875rem;
       color: var(--text-muted);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .item-badges {
@@ -387,33 +382,13 @@ import {
         font-size: 1.5rem;
       }
 
+      .list-content {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
       .list-item {
-        padding: var(--space-2) var(--space-3);
-        gap: var(--space-2);
-      }
-
-      .item-main {
-        gap: var(--space-2);
-      }
-
-      .item-badges {
-        flex-direction: column;
-        gap: var(--space-1);
-        align-items: flex-end;
-      }
-
-      .item-title {
-        font-size: 0.75rem;
-        max-width: 100px;
-      }
-
-      .item-sub {
-        font-size: 0.625rem;
-        max-width: 100px;
-      }
-
-      .item-value {
-        font-size: 0.8125rem;
+        min-width: 360px;
       }
 
       .chart-container {
@@ -424,14 +399,6 @@ import {
     @media (max-width: 480px) {
       .stats-row {
         gap: var(--space-2);
-      }
-
-      .item-title {
-        max-width: 80px;
-      }
-
-      .item-sub {
-        max-width: 80px;
       }
     }
   `]
