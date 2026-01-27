@@ -158,10 +158,10 @@ import { MatIconModule } from '@angular/material/icon';
           width: 18px;
           height: 18px;
         }
-      }
 
-      .pagination-btn:disabled {
-        display: none;
+        &:disabled {
+          display: none !important;
+        }
       }
 
       .pagination-page {
