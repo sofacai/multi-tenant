@@ -64,4 +64,8 @@ TestResults/
 *.log
 *.tmp
 *.temp
-.claude/
+
+# -------- Claude --------
+# Ignorar carpeta .claude excepto agents
+.claude/*
+!.claude/agents/
